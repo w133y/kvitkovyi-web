@@ -1,0 +1,34 @@
+# Earning квітки (SimpleCurrency) for active playtime.
+# Install: plugins/Skript/scripts/, then /sk reload kvitkovyi-earn
+#
+# Votes are paid by VotingPlugin itself, in plugins/VotingPlugin/VoteSites.yml
+# (then /av reload). Add to rewards already there, don't replace them:
+#   EverySiteReward:
+#     Commands:
+#     - 'currency give %player% 1'
+
+options:
+	minutes: 60
+	amount: 1
+	daily-max: 3
+	give: currency give
+
+# A minute counts only if the player turned their head since the last one:
+# AFK pools and minecarts move a player but don't turn the camera.
+every 1 minute:
+	set {_today} to now formatted as "yyyy-MM-dd"
+	loop all players:
+		set {_id} to "%uuid of loop-player%"
+		set {_look} to "%yaw of loop-player% %pitch of loop-player%"
+		if {-kvearn::look::%{_id}%} is not {_look}:
+			set {-kvearn::look::%{_id}%} to {_look}
+			if {kvearn::day::%{_id}%} is not {_today}:
+				set {kvearn::day::%{_id}%} to {_today}
+				set {kvearn::paid::%{_id}%} to 0
+			if {kvearn::paid::%{_id}%} is less than {@daily-max}:
+				add 1 to {kvearn::minutes::%{_id}%}
+				if {kvearn::minutes::%{_id}%} is greater than or equal to {@minutes}:
+					set {kvearn::minutes::%{_id}%} to 0
+					add 1 to {kvearn::paid::%{_id}%}
+					execute console command "{@give} %loop-player's name% {@amount}"
+					send "&6✿ +{@amount} за активну гру. Витратити: &e/kvshop" to loop-player
