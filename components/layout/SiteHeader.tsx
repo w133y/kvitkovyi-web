@@ -20,7 +20,6 @@ const NAV_LINKS = [
 // Still flat entries in the mobile menu (see the second NAV_LINKS.map
 // below), which has vertical room to spare.
 const MORE_LINKS = [
-  { href: "/guide", label: "Гайд", icon: "fa-solid fa-utensils" },
   { href: "/shop/cosmetics", label: "Магазин", icon: "fa-solid fa-store" },
   { href: "/leaderboard", label: "Таблиця лідерів", icon: "fa-solid fa-ranking-star" },
   { href: "/gallery", label: "Галерея", icon: "fa-regular fa-images" },

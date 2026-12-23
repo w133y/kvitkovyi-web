@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.SITE_URL || "https://kvitkovyi.com").replace(/\/$/, "");
   const disabled = await getDisabledPages();
-  const pages = ["/", "/shop", "/guide", ...SITE_PAGES.filter((p) => !disabled.includes(p.key)).map((p) => p.path), "/privacy", "/terms", "/offer"];
+  const pages = ["/", "/shop", ...SITE_PAGES.filter((p) => !disabled.includes(p.key)).map((p) => p.path), "/privacy", "/terms", "/offer"];
   const articles = disabled.includes("wiki")
     ? []
     : await prisma.wikiArticle.findMany({
@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         select: { slug: true, updatedAt: true, category: { select: { slug: true } } },
       });
   return [
+    ...(disabled.includes("wiki") ? [] : [{ url: `${base}/wiki/guide` }]),
     ...pages.map((path) => ({ url: base + (path === "/" ? "" : path) })),
     // Slugs are Cyrillic; sitemaps want percent-encoded URLs.
     ...articles.map((a) => ({

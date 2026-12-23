@@ -7105,6 +7105,11 @@ header nav .auth-widget {
     color: var(--text-primary);
 }
 
+/* Let wide content (tables) scroll inside instead of stretching the column. */
+.wiki-main {
+    min-width: 0;
+}
+
 .wiki-sidebar {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-soft-color);
@@ -7162,11 +7167,6 @@ header nav .auth-widget {
 .wiki-sidebar-group a.active {
     background: rgba(255, 209, 57, 0.1);
     color: var(--color-gold);
-}
-
-.wiki-sidebar-empty {
-    color: var(--text-muted);
-    font-size: 13px;
 }
 
 /* .wiki-main's card children reuse .box2 directly (same dark card, same

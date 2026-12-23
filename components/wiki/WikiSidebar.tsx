@@ -1,14 +1,29 @@
 import Link from "next/link";
 import type { WikiCategoryWithArticles } from "@/lib/actions/wiki";
 
+// The built-in guide (components/wiki/guide) — sections listed only while it's open.
+const GUIDE_SECTIONS = [
+  ["kuhnia", "Кухня"],
+  ["stravy", "Страви"],
+  ["hriadky", "Грядки"],
+  ["vyno", "Вино"],
+  ["brovarnia", "Броварня"],
+  ["krafty", "Крафти"],
+  ["elitry", "Елітри"],
+  ["knyhy", "Бібліотекарі"],
+  ["rozvahy", "Розваги"],
+];
+
 // Plain Server Component — the active article is known from the page's own
 // route params, so this doesn't need usePathname/client-side state.
 export default function WikiSidebar({
   categories,
   activeArticleId,
+  guideActive = false,
 }: {
   categories: WikiCategoryWithArticles[];
   activeArticleId?: string;
+  guideActive?: boolean;
 }) {
   return (
     <aside className="wiki-sidebar">
@@ -32,9 +47,22 @@ export default function WikiSidebar({
           )}
         </div>
       ))}
-      {categories.every((c) => c.articles.length === 0) && (
-        <p className="wiki-sidebar-empty">Поки що немає статей.</p>
-      )}
+      <div className="wiki-sidebar-group">
+        <span className="wiki-sidebar-category">Гайд</span>
+        <ul>
+          <li>
+            <Link href="/wiki/guide" className={guideActive ? "active" : ""}>
+              Усе про сервер
+            </Link>
+          </li>
+          {guideActive &&
+            GUIDE_SECTIONS.map(([id, title]) => (
+              <li key={id}>
+                <a href={`#${id}`}>{title}</a>
+              </li>
+            ))}
+        </ul>
+      </div>
     </aside>
   );
 }
