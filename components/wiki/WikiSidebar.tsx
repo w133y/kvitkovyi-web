@@ -11,6 +11,7 @@ const GUIDE_SECTIONS = [
   ["krafty", "Крафти"],
   ["elitry", "Елітри"],
   ["knyhy", "Бібліотекарі"],
+  ["kvitky", "Квітки й магазин"],
   ["rozvahy", "Розваги"],
 ];
 

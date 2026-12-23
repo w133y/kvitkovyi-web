@@ -1,5 +1,7 @@
-# /kvshop: a clickable link to the site's shop (kvitkovyi.com/shop/cosmetics).
+# /kvshop: how to earn and spend квітки, with a clickable link to the site's
+# shop (kvitkovyi.com/shop/cosmetics).
 # Install: plugins/Skript/scripts/, then /sk reload kvitkovyi-shop
+# The amounts repeat kvitkovyi-earn.sk and VoteSites.yml: change them together.
 # tellraw because a plain URL in a message isn't reliably clickable.
 
 command /kvshop:
@@ -7,4 +9,9 @@ command /kvshop:
 	cooldown: 3 seconds
 	cooldown message: &7Зачекайте кілька секунд.
 	trigger:
-		execute console command "tellraw %player's name% {""text"":""✿ Магазин за квітки: натисніть, щоб відкрити"",""color"":""gold"",""underlined"":true,""click_event"":{""action"":""open_url"",""url"":""https://kvitkovyi.com/shop/cosmetics""}}"
+		send "&6✿ Квітки: валюта сервера"
+		send "&e/vote &7голосуйте за сервер: &f+1 за кожен голос"
+		send "&eГрайте &7активно: &f+1 за годину, до 3 на день"
+		send "&e/kv &7скільки у вас квіток"
+		send "&e/cosmetics &7вдягнути куплене"
+		execute console command "tellraw %player's name% {""text"":""» Відкрити магазин на сайті"",""color"":""gold"",""underlined"":true,""click_event"":{""action"":""open_url"",""url"":""https://kvitkovyi.com/shop/cosmetics""}}"
