@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.SITE_URL || "https://kvitkovyi.com").replace(/\/$/, "");
   const disabled = await getDisabledPages();
-  const pages = ["/", "/shop", ...SITE_PAGES.filter((p) => !disabled.includes(p.key)).map((p) => p.path), "/privacy", "/terms", "/offer"];
+  const pages = ["/", "/shop", "/guide", ...SITE_PAGES.filter((p) => !disabled.includes(p.key)).map((p) => p.path), "/privacy", "/terms", "/offer"];
   const articles = disabled.includes("wiki")
     ? []
     : await prisma.wikiArticle.findMany({

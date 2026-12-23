@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The guide is one self-contained static page (public/guide).
+  async rewrites() {
+    return [{ source: "/guide", destination: "/guide/index.html" }];
+  },
   experimental: {
     // (site)/layout.tsx is this app's only root layout (it renders its own
     // <html>/<body> — there's no separate top-level app/layout.tsx), so a
