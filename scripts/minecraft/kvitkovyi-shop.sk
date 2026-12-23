@@ -1,0 +1,10 @@
+# /kvshop: a clickable link to the site's shop (kvitkovyi.com/shop/cosmetics).
+# Install: plugins/Skript/scripts/, then /sk reload kvitkovyi-shop
+# tellraw because a plain URL in a message isn't reliably clickable.
+
+command /kvshop:
+	executable by: players
+	cooldown: 3 seconds
+	cooldown message: &7Зачекайте кілька секунд.
+	trigger:
+		execute console command "tellraw %player's name% {""text"":""✿ Магазин за квітки: натисніть, щоб відкрити"",""color"":""gold"",""underlined"":true,""click_event"":{""action"":""open_url"",""url"":""https://kvitkovyi.com/shop/cosmetics""}}"

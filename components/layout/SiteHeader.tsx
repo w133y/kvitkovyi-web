@@ -21,6 +21,7 @@ const NAV_LINKS = [
 // below), which has vertical room to spare.
 const MORE_LINKS = [
   { href: "/guide", label: "Гайд", icon: "fa-solid fa-utensils" },
+  { href: "/shop/cosmetics", label: "Магазин", icon: "fa-solid fa-store" },
   { href: "/leaderboard", label: "Таблиця лідерів", icon: "fa-solid fa-ranking-star" },
   { href: "/gallery", label: "Галерея", icon: "fa-regular fa-images" },
   { href: "/archive", label: "Архів", icon: "fa-solid fa-newspaper" },
