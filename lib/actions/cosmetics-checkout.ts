@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getDiscordLink, getFlowerBalance } from "@/lib/mc-db";
 import { sendServerCommand } from "@/lib/kinetic";
 import { grantCosmeticInGame } from "@/lib/cosmetics/grant";
+import { createCosmeticOrder } from "@/lib/cosmetics/order";
 import { logError } from "@/lib/admin-log";
 import { revalidatePath } from "next/cache";
 
@@ -59,8 +60,21 @@ export async function checkoutCosmetics(
     // A wearable (HAT/BACKPACK/BALLOON) grants a boolean permission — more
     // than 1 makes no sense and would just charge extra for nothing.
     const quantity = item.type === "FURNITURE" ? Math.max(1, Math.floor(requested.quantity)) : 1;
+    if (!Number.isSafeInteger(quantity)) return { error: "Некоректний запит" };
     lines.push({ item, quantity });
   }
+
+  // A wearable is unlocked once and for good — buying it again would only
+  // charge for nothing. PENDING counts too: it's paid for and on its way.
+  const owned = await prisma.cosmeticGrant.findFirst({
+    where: {
+      cosmeticItemId: { in: lines.filter((l) => l.item.type !== "FURNITURE").map((l) => l.item.id) },
+      status: { not: "FAILED" },
+      order: { nickname: link.nickname },
+    },
+    include: { cosmeticItem: { include: { product: true } } },
+  });
+  if (owned) return { error: `У вас уже є «${owned.cosmeticItem.product.name}» — приберіть із кошика` };
 
   const totalFlowers = lines.reduce((sum, l) => sum + l.item.priceFlowers * l.quantity, 0);
 
@@ -70,15 +84,17 @@ export async function checkoutCosmetics(
 
   let orderId: string;
   try {
-    const order = await prisma.cosmeticOrder.create({
-      data: { userId: session.user.id, nickname: link.nickname, totalFlowers, idempotencyKey },
+    const order = await createCosmeticOrder({
+      userId: session.user.id,
+      nickname: link.nickname,
+      totalFlowers,
+      idempotencyKey,
     });
-    orderId = order.id;
-  } catch {
-    // Lost a race against another request with the same key — that request
-    // already has (or is about to have) the real order.
-    const raced = await prisma.cosmeticOrder.findUnique({ where: { idempotencyKey } });
-    if (raced) return { orderId: raced.id };
+    if ("existing" in order) return { orderId: order.existing };
+    if ("tooSoon" in order) return { error: "Попередня покупка ще обробляється. Спробуйте за кілька секунд." };
+    orderId = order.created;
+  } catch (err) {
+    await logError("cosmetics-checkout: order creation failed", link.nickname, err);
     return { error: "Не вдалося створити замовлення" };
   }
 

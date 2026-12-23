@@ -13,7 +13,9 @@ import { logError } from "@/lib/admin-log";
 
 export async function sweepUndeliveredCosmeticGrants(): Promise<void> {
   const pending = await prisma.cosmeticGrant.findMany({
-    where: { status: "PENDING" },
+    // Fresh grants may still be mid-delivery in checkoutCosmetics — retrying
+    // those too would give the item twice.
+    where: { status: "PENDING", createdAt: { lt: new Date(Date.now() - 5 * 60_000) } },
     include: { order: true, cosmeticItem: true },
   });
 
