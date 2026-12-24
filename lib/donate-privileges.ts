@@ -12,6 +12,8 @@ export async function getActivePrivilege(nickname: string) {
 
   const rows = await prisma.donatePrivilege.findMany({
     where: { nickname, expiresAt: { gt: new Date() } },
+    // After a renewal, the row that ends last.
+    orderBy: { expiresAt: "desc" },
   });
   if (rows.length === 0) return null;
   return rows.find((r) => r.tier === "MECENAT") ?? rows[0];

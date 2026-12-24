@@ -5144,6 +5144,29 @@ header nav .auth-widget {
     white-space: nowrap;
 }
 
+.profile-privilege-term {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--panel-bg);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--panel-radius);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.profile-privilege-left {
+    margin-left: auto;
+    font-weight: 700;
+}
+
+/* Under three days left. */
+.profile-privilege-term.soon i,
+.profile-privilege-term.soon .profile-privilege-left {
+    color: #ff7a5c;
+}
+
 .profile-skin-card {
     grid-column: 1;
     grid-row: 2;
@@ -5908,6 +5931,7 @@ header nav .auth-widget {
     }
 
     /* Same width as the bio card below it on phones. */
+    .profile-privilege-term,
     .profile-roles {
         width: 100%;
         max-width: 400px;

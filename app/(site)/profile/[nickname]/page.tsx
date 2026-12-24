@@ -10,6 +10,7 @@ import { getActivePrivilege } from "@/lib/donate-privileges";
 import { formatLastSeen, isOnline, lastSeenVerb } from "@/lib/format-last-seen";
 import { FLORIST_SYMBOL, FLORIST_COLOR_HEX } from "@/lib/minecraft-symbols";
 import { prisma } from "@/lib/prisma";
+import { privilegeTerm } from "@/lib/privilege-term";
 import { getGuildMemberRoleIds } from "@/lib/discord";
 import StatBox from "@/components/profile/StatBox";
 import SkinViewer from "@/components/profile/SkinViewer";
@@ -75,6 +76,9 @@ export default async function PublicProfilePage({
   const stats = pastSeason ?? profile;
   const isOwner = viewerLink?.nickname === profile.nickname;
 
+  // How long someone paid for is between them and the admins.
+  const term = privilege && (isOwner || session?.user?.role === "ADMIN") ? privilegeTerm(privilege.expiresAt) : null;
+
   const privilegeIcon = privilege
     ? privilege.tier === "FLORIST"
       ? FLORIST_SYMBOL
@@ -139,6 +143,15 @@ export default async function PublicProfilePage({
                 {b.label}
               </span>
             ))}
+          </div>
+        )}
+        {privilege && term && (
+          <div className={term.soon ? "profile-privilege-term soon" : "profile-privilege-term"}>
+            <i className="fa-solid fa-clock"></i>
+            <span>
+              {privilege.tier === "MECENAT" ? "Меценат" : "Флорист"} {term.until}
+            </span>
+            <span className="profile-privilege-left">{term.left}</span>
           </div>
         )}
       </div>
