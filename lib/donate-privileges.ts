@@ -5,10 +5,8 @@ import { sweepExpiredDonatePrivileges } from "@/lib/donate-privilege-grants";
 // (e.g. they upgraded without the old one being revoked) — MECENAT is a
 // strict superset, so it wins when both are active.
 //
-// There's no cron for the expiry sweep (see donate-privilege-grants.ts), so
-// a profile view is also where that player's own expired privileges
-// actually get revoked in-game — cheap when nothing's expired (one extra
-// query, no Kinetic calls), so fine to run on every page load.
+// The sweep also runs in the 5-minute cron; here it's cheap when nothing's
+// expired (one extra query, no Kinetic calls).
 export async function getActivePrivilege(nickname: string) {
   await sweepExpiredDonatePrivileges(nickname);
 

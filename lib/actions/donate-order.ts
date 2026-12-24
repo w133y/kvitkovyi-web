@@ -10,7 +10,7 @@ import { fetchRecentDonates } from "@/lib/donatello";
 import { expireIfStale, settleOrder } from "@/lib/donate-orders";
 import { logDonateOrderCreated } from "@/lib/donate-order-log";
 import { calculateDonateAmount, MIN_DONATE_MONTHS, MAX_DONATE_MONTHS } from "@/lib/donate-pricing";
-import { HEX_COLOR_RE } from "@/lib/minecraft-symbols";
+import { gameSymbol, HEX_COLOR_RE } from "@/lib/minecraft-symbols";
 
 function generateCode(): string {
   return "KV-" + crypto.randomBytes(4).toString("hex").toUpperCase();
@@ -58,6 +58,9 @@ export async function createDonateOrder(
   // too rather than relying on that fallback alone.
   if (input.tier === "MECENAT" && input.iconColorHex && !HEX_COLOR_RE.test(input.iconColorHex.trim())) {
     return { error: "Некоректний формат кольору" };
+  }
+  if (input.tier === "MECENAT" && input.iconSymbol?.trim() && !gameSymbol(input.iconSymbol)) {
+    return { error: "Оберіть символ зі списку" };
   }
 
   let recipientNickname = link.nickname;

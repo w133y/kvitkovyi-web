@@ -564,3 +564,12 @@ export function hexToHue(hex: string): number {
   h *= 60;
   return h < 0 ? h + 360 : h;
 }
+
+// The picker symbol as Minecraft draws it: without the trailing U+FE0E, which
+// only matters on the web. Null if it isn't one of ours: the value comes from
+// the buyer's browser and ends up inside a server console command.
+export function gameSymbol(symbol: string | null | undefined): string | null {
+  const strip = (s: string) => s.replace(/\uFE0E/g, "");
+  const plain = strip(symbol ?? "").trim();
+  return MINECRAFT_SYMBOLS.some((s) => strip(s.char) === plain) ? plain : null;
+}

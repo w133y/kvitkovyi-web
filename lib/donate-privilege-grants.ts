@@ -13,7 +13,7 @@ import { addGuildMemberRole, removeGuildMemberRole } from "@/lib/discord";
 import { getDiscordIdForNickname } from "@/lib/mc-db";
 import { logDonatePrivilegeRevoked, type DonatePrivilegeRevokeReason } from "@/lib/donate-order-log";
 import { logError } from "@/lib/admin-log";
-import { FLORIST_SYMBOL, FLORIST_COLOR_HEX, HEX_COLOR_RE, NICKNAME_RE } from "@/lib/minecraft-symbols";
+import { gameSymbol, FLORIST_SYMBOL, FLORIST_COLOR_HEX, HEX_COLOR_RE, NICKNAME_RE } from "@/lib/minecraft-symbols";
 import type { DonatePrivilege, DonateTier } from "@prisma/client";
 
 export const TIER_LP_GROUP: Record<DonateTier, string> = {
@@ -43,11 +43,13 @@ function safeHexColor(hex: string): string {
   return HEX_COLOR_RE.test(hex) ? hex : FLORIST_COLOR_HEX;
 }
 
-// The picker characters carry a trailing U+FE0E (forces plain-glyph
-// rendering on the web) that has no meaning in Minecraft's own font — strip
-// it before it ends up in a chat suffix.
-function stripVariationSelector(symbol: string): string {
-  return symbol.replace(/︎/g, "");
+// Меценат includes everything Флорист has, so it comes first ("desc" = the
+// enum's own order).
+function findActivePrivilege(nickname: string, tier?: DonateTier): Promise<DonatePrivilege | null> {
+  return prisma.donatePrivilege.findFirst({
+    where: { nickname, tier, expiresAt: { gt: new Date() }, revokedAt: null },
+    orderBy: [{ tier: "desc" }, { expiresAt: "desc" }],
+  });
 }
 
 // False if the Minecraft server didn't take the commands (it's off, say).
@@ -66,12 +68,16 @@ async function grantDonatePrivilegeInGame(params: {
   try {
     await sendServerCommand(`lp user ${params.nickname} parent add ${TIER_LP_GROUP[params.tier]}`);
 
-    const symbol = params.tier === "MECENAT" ? params.iconSymbol : FLORIST_SYMBOL;
-    const colorHex = params.tier === "MECENAT" ? params.iconColorHex : FLORIST_COLOR_HEX;
-    if (symbol && colorHex) {
+    // Same fallback as the site's own badge when no icon was picked.
+    const symbol = (params.tier === "MECENAT" && gameSymbol(params.iconSymbol)) || gameSymbol(FLORIST_SYMBOL);
+    const colorHex = (params.tier === "MECENAT" && params.iconColorHex) || FLORIST_COLOR_HEX;
+    // One suffix slot for both tiers: Флорист must not cover an active Меценат's.
+    const keepMecenatBadge =
+      params.tier === "FLORIST" && (await findActivePrivilege(params.nickname, "MECENAT")) !== null;
+    if (!keepMecenatBadge) {
       // Leading space (not trailing) — a suffix sits right after the
       // nickname, same side as the icon on the site's own badge.
-      const suffix = ` <${safeHexColor(colorHex)}>${stripVariationSelector(symbol)}`;
+      const suffix = ` <${safeHexColor(colorHex)}>${symbol}`;
       await sendServerCommand(`lp user ${params.nickname} meta setsuffix ${SUFFIX_PRIORITY} "${suffix}"`);
       // Belt-and-suspenders: an earlier build of this feature used a prefix
       // instead — clear any leftover one at this priority so a badge granted
@@ -106,6 +112,12 @@ export async function deliverPrivilege(priv: DonatePrivilege): Promise<boolean> 
   return granted;
 }
 
+// Marked as missed first, so the cron finishes it if the server fails now.
+async function redeliverPrivilege(priv: DonatePrivilege): Promise<void> {
+  await prisma.donatePrivilege.updateMany({ where: { id: priv.id }, data: { grantedInGameAt: null } });
+  await deliverPrivilege(priv);
+}
+
 export async function deliverMissedPrivileges(): Promise<void> {
   const missed = await prisma.donatePrivilege.findMany({
     where: { grantedInGameAt: null, revokedAt: null, expiresAt: { gt: new Date() } },
@@ -117,11 +129,10 @@ export async function deliverMissedPrivileges(): Promise<void> {
   }
 }
 
-// Removes the tier's group. Only clears the suffix if the player has no
-// other currently-active, unrevoked privilege left — LuckPerms only stores
-// one suffix value at this priority, so blindly unsetting it here would
-// also wipe a still-active Флорист/Меценат badge on an upgrade/downgrade.
-// If one remains, its own badge is simply re-applied instead.
+// Takes the tier away, unless the player has another active row of the same
+// tier (a renewal). A remaining privilege of either tier is applied again,
+// since both share one suffix slot. False if the server didn't take it: the
+// caller must leave the row for the sweep below.
 export async function revokeDonatePrivilegeInGame(params: {
   nickname: string;
   tier: DonateTier;
@@ -132,12 +143,17 @@ export async function revokeDonatePrivilegeInGame(params: {
     return true;
   }
 
+  const stillActive = await findActivePrivilege(params.nickname);
+  if (stillActive && (await findActivePrivilege(params.nickname, params.tier))) {
+    await redeliverPrivilege(stillActive);
+    return true;
+  }
+
   try {
     await sendServerCommand(`lp user ${params.nickname} parent remove ${TIER_LP_GROUP[params.tier]}`);
   } catch (err) {
     await logError("donate-privilege-grants: group revoke failed", err);
-    // The sweep comes back for it; an admin's click has no second try.
-    if (params.reason.type === "expired") return false;
+    return false;
   }
 
   const revokedRoleId = getTierRoleId(params.tier);
@@ -152,17 +168,8 @@ export async function revokeDonatePrivilegeInGame(params: {
 
   await logDonatePrivilegeRevoked({ nickname: params.nickname, tier: params.tier, reason: params.reason });
 
-  const stillActive = await prisma.donatePrivilege.findFirst({
-    where: { nickname: params.nickname, expiresAt: { gt: new Date() }, revokedAt: null },
-  });
-
   if (stillActive) {
-    await grantDonatePrivilegeInGame({
-      nickname: params.nickname,
-      tier: stillActive.tier,
-      iconSymbol: stillActive.iconSymbol,
-      iconColorHex: stillActive.iconColorHex,
-    });
+    await redeliverPrivilege(stillActive);
     return true;
   }
 
@@ -180,12 +187,9 @@ export async function revokeDonatePrivilegeInGame(params: {
   return true;
 }
 
-// Sweeps every privilege that's past its expiresAt but hasn't been revoked
-// in-game yet. There's no cron here — this runs opportunistically wherever
-// it's cheap to check (the admin list, a profile page load for that one
-// nickname), which is a fine tradeoff for a server this size but means an
-// expired privilege only actually gets revoked the next time someone
-// happens to trigger a sweep, not the instant it expires.
+// Revokes every privilege that's past its expiresAt but still granted in-game.
+// Runs in the 5-minute cron (app/api/cron/welcome), and for one nickname when
+// a profile is opened.
 export async function sweepExpiredDonatePrivileges(nickname?: string) {
   const expired = await prisma.donatePrivilege.findMany({
     where: {

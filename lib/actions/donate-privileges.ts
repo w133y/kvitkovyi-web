@@ -17,9 +17,7 @@ async function requireAdmin() {
 }
 
 // Admin audit view — every row, active or expired, newest expiry first.
-// There's no cron, so this is also where expired privileges actually get
-// revoked in-game (LuckPerms group + suffix) — see
-// lib/donate-privilege-grants.ts for why that's an acceptable tradeoff here.
+// Revokes expired ones first, so the list is never behind the cron.
 export async function listPrivileges() {
   await requireAdmin();
   await sweepExpiredDonatePrivileges();
@@ -84,12 +82,16 @@ export async function revokePrivilege(id: string) {
   // Calling .delete() unconditionally here throws "record not found".
   if (!existing) return;
 
-  await prisma.donatePrivilege.delete({ where: { id } });
-  await revokeDonatePrivilegeInGame({
+  // Ended first and deleted only once the server took the group away: if it's
+  // off, the row stays for the cron to finish. No "your term is over" DM.
+  const now = new Date();
+  await prisma.donatePrivilege.update({ where: { id }, data: { expiresAt: now, expiredNoticeSentAt: now } });
+  const revoked = await revokeDonatePrivilegeInGame({
     nickname: existing.nickname,
     tier: existing.tier,
     reason: { type: "admin", adminName: session?.user?.name ?? "адмін" },
   });
+  if (revoked) await prisma.donatePrivilege.deleteMany({ where: { id } });
   revalidatePath("/admin");
   revalidatePath(`/profile/${existing.nickname}`);
 }
