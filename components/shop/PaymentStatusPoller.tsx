@@ -92,7 +92,10 @@ export default function PaymentStatusPoller({
     return (
       <div className="donate-payment-status expired">
         <i className="fa-solid fa-circle-xmark"></i>
-        <span>Час на оплату сплив (10 хв). Оформіть замовлення ще раз.</span>
+        <span>
+          Час на оплату сплив (10 хв). Якщо ви вже заплатили, не платіть удруге: привілегія прийде сама за кілька хвилин.
+          Якщо ні, оформіть замовлення ще раз.
+        </span>
         <Link href="/shop/sponsorship" className="donate-continue-btn" style={{ width: "auto", padding: "10px 24px" }}>
           До вибору привілегії
         </Link>

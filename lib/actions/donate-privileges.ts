@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { requireAdminTab } from "@/lib/admin-scopes";
 import { prisma } from "@/lib/prisma";
 import {
-  grantDonatePrivilegeInGame,
+  deliverPrivilege,
   revokeDonatePrivilegeInGame,
   sweepExpiredDonatePrivileges,
 } from "@/lib/donate-privilege-grants";
@@ -36,9 +36,8 @@ export type GrantPrivilegeInput = {
   durationDays: number;
 };
 
-// No payment flow wired up yet (Donatello polling worker is a later
-// phase) — this is how an admin manually records "this player paid,
-// give them the tier for N days" in the meantime.
+// By hand: "this player paid some other way (or without the code), give them
+// the tier for N days". Donatello payments go through lib/donate-orders.ts.
 //
 // Returns the created row's real id so the admin panel's optimistic UI
 // update can use it instead of a client-made placeholder — a placeholder
@@ -63,7 +62,7 @@ export async function grantPrivilege(input: GrantPrivilegeInput): Promise<{ id: 
 
   // The DB row alone only drives the site's own badge — grant the actual
   // LuckPerms group + suffix too, same as a confirmed Donatello payment does.
-  await grantDonatePrivilegeInGame({ nickname, tier: input.tier, iconSymbol, iconColorHex });
+  await deliverPrivilege(created);
   await awardSponsorCard(nickname, input.tier);
   await logDonatePrivilegeGranted({
     nickname,

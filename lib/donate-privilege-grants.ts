@@ -1,7 +1,7 @@
 // The in-game (and in-Discord) half of a Флорист/Меценат privilege —
 // granting/revoking the LuckPerms group, the nickname suffix badge on the
 // live server, and the matching Discord role. Shared between the automatic
-// Donatello flow (lib/actions/donate-order.ts), the admin's manual
+// Donatello flow (lib/donate-orders.ts), the admin's manual
 // grant/revoke (lib/actions/donate-privileges.ts), and the expiry sweep
 // below — DonatePrivilege rows in Postgres only ever drive the site's own
 // badge display, never LuckPerms/Discord directly, so every path that
@@ -14,7 +14,7 @@ import { getDiscordIdForNickname } from "@/lib/mc-db";
 import { logDonatePrivilegeRevoked, type DonatePrivilegeRevokeReason } from "@/lib/donate-order-log";
 import { logError } from "@/lib/admin-log";
 import { FLORIST_SYMBOL, FLORIST_COLOR_HEX, HEX_COLOR_RE, NICKNAME_RE } from "@/lib/minecraft-symbols";
-import type { DonateTier } from "@prisma/client";
+import type { DonatePrivilege, DonateTier } from "@prisma/client";
 
 export const TIER_LP_GROUP: Record<DonateTier, string> = {
   FLORIST: "florist",
@@ -50,42 +50,37 @@ function stripVariationSelector(symbol: string): string {
   return symbol.replace(/︎/g, "");
 }
 
-export async function grantDonatePrivilegeInGame(params: {
+// False if the Minecraft server didn't take the commands (it's off, say).
+async function grantDonatePrivilegeInGame(params: {
   nickname: string;
   tier: DonateTier;
   iconSymbol: string | null;
   iconColorHex: string | null;
-}) {
+}): Promise<boolean> {
   if (!NICKNAME_RE.test(params.nickname)) {
     await logError("donate-privilege-grants: refused grant, invalid nickname", params.nickname);
-    return;
+    return false;
   }
 
+  let granted = true;
   try {
     await sendServerCommand(`lp user ${params.nickname} parent add ${TIER_LP_GROUP[params.tier]}`);
-  } catch (err) {
-    await logError("donate-privilege-grants: group grant failed", err);
-  }
 
-  const symbol = params.tier === "MECENAT" ? params.iconSymbol : FLORIST_SYMBOL;
-  const colorHex = params.tier === "MECENAT" ? params.iconColorHex : FLORIST_COLOR_HEX;
-  if (symbol && colorHex) {
-    // Leading space (not trailing) — a suffix sits right after the
-    // nickname, same side as the icon on the site's own badge.
-    const suffix = ` <${safeHexColor(colorHex)}>${stripVariationSelector(symbol)}`;
-    try {
+    const symbol = params.tier === "MECENAT" ? params.iconSymbol : FLORIST_SYMBOL;
+    const colorHex = params.tier === "MECENAT" ? params.iconColorHex : FLORIST_COLOR_HEX;
+    if (symbol && colorHex) {
+      // Leading space (not trailing) — a suffix sits right after the
+      // nickname, same side as the icon on the site's own badge.
+      const suffix = ` <${safeHexColor(colorHex)}>${stripVariationSelector(symbol)}`;
       await sendServerCommand(`lp user ${params.nickname} meta setsuffix ${SUFFIX_PRIORITY} "${suffix}"`);
-    } catch (err) {
-      await logError("donate-privilege-grants: suffix grant failed", err);
-    }
-    // Belt-and-suspenders: an earlier build of this feature used a prefix
-    // instead — clear any leftover one at this priority so a badge granted
-    // back then doesn't linger forever alongside the new suffix.
-    try {
+      // Belt-and-suspenders: an earlier build of this feature used a prefix
+      // instead — clear any leftover one at this priority so a badge granted
+      // back then doesn't linger forever alongside the new suffix.
       await sendServerCommand(`lp user ${params.nickname} meta removeprefix ${SUFFIX_PRIORITY}`);
-    } catch (err) {
-      await logError("donate-privilege-grants: stale prefix cleanup failed", err);
     }
+  } catch (err) {
+    granted = false;
+    await logError("donate-privilege-grants: in-game grant failed for", params.nickname, err);
   }
 
   const roleId = getTierRoleId(params.tier);
@@ -96,6 +91,29 @@ export async function grantDonatePrivilegeInGame(params: {
     } else {
       await logError("donate-privilege-grants: no linked Discord account, skipped role grant for", params.nickname);
     }
+  }
+  return granted;
+}
+
+// Every new DonatePrivilege row goes through here. One the server missed keeps
+// an empty grantedInGameAt and is retried by the cron.
+export async function deliverPrivilege(priv: DonatePrivilege): Promise<boolean> {
+  const granted = await grantDonatePrivilegeInGame(priv);
+  if (granted) {
+    // updateMany: an admin may have deleted the row meanwhile.
+    await prisma.donatePrivilege.updateMany({ where: { id: priv.id }, data: { grantedInGameAt: new Date() } });
+  }
+  return granted;
+}
+
+export async function deliverMissedPrivileges(): Promise<void> {
+  const missed = await prisma.donatePrivilege.findMany({
+    where: { grantedInGameAt: null, revokedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "asc" },
+  });
+  for (const priv of missed) {
+    // One refusal means the server is off; the rest would fail the same way.
+    if (!(await deliverPrivilege(priv))) return;
   }
 }
 
@@ -108,16 +126,18 @@ export async function revokeDonatePrivilegeInGame(params: {
   nickname: string;
   tier: DonateTier;
   reason: DonatePrivilegeRevokeReason;
-}) {
+}): Promise<boolean> {
   if (!NICKNAME_RE.test(params.nickname)) {
     await logError("donate-privilege-grants: refused revoke, invalid nickname", params.nickname);
-    return;
+    return true;
   }
 
   try {
     await sendServerCommand(`lp user ${params.nickname} parent remove ${TIER_LP_GROUP[params.tier]}`);
   } catch (err) {
     await logError("donate-privilege-grants: group revoke failed", err);
+    // The sweep comes back for it; an admin's click has no second try.
+    if (params.reason.type === "expired") return false;
   }
 
   const revokedRoleId = getTierRoleId(params.tier);
@@ -143,7 +163,7 @@ export async function revokeDonatePrivilegeInGame(params: {
       iconSymbol: stillActive.iconSymbol,
       iconColorHex: stillActive.iconColorHex,
     });
-    return;
+    return true;
   }
 
   try {
@@ -157,6 +177,7 @@ export async function revokeDonatePrivilegeInGame(params: {
   } catch (err) {
     await logError("donate-privilege-grants: stale prefix cleanup failed", err);
   }
+  return true;
 }
 
 // Sweeps every privilege that's past its expiresAt but hasn't been revoked
@@ -175,7 +196,8 @@ export async function sweepExpiredDonatePrivileges(nickname?: string) {
   });
 
   for (const priv of expired) {
-    await revokeDonatePrivilegeInGame({ nickname: priv.nickname, tier: priv.tier, reason: { type: "expired" } });
+    // Server off: stays unrevoked, so the next sweep tries again.
+    if (!(await revokeDonatePrivilegeInGame({ nickname: priv.nickname, tier: priv.tier, reason: { type: "expired" } }))) return;
     await prisma.donatePrivilege.update({
       where: { id: priv.id },
       data: { revokedAt: new Date() },

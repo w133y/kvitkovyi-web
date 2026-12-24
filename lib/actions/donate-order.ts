@@ -2,51 +2,18 @@
 
 import crypto from "crypto";
 import { isPageAvailable } from "@/lib/page-access";
-import { awardSponsorCard } from "@/lib/sponsor-cards";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getDiscordLink, getPlaytimeByNickname, searchPlayerNicknames, getUuidByNickname } from "@/lib/mc-db";
 import { getSkinTexture, STEVE_SKIN } from "@/lib/mojang-skin";
 import { fetchRecentDonates } from "@/lib/donatello";
-import { grantDonatePrivilegeInGame } from "@/lib/donate-privilege-grants";
-import { logDonateOrderCreated, logDonateOrderPaid, logDonateOrderExpired } from "@/lib/donate-order-log";
-import { logError } from "@/lib/admin-log";
+import { expireIfStale, settleOrder } from "@/lib/donate-orders";
+import { logDonateOrderCreated } from "@/lib/donate-order-log";
 import { calculateDonateAmount, MIN_DONATE_MONTHS, MAX_DONATE_MONTHS } from "@/lib/donate-pricing";
 import { HEX_COLOR_RE } from "@/lib/minecraft-symbols";
-import type { DonateOrder } from "@prisma/client";
-import { revalidatePath } from "next/cache";
-
-const PRIVILEGE_DURATION_DAYS_PER_MONTH = 30;
-
-// A buyer's stuck on the payment page 10 minutes with no confirmed
-// donation is almost certainly not going to pay — expiring the order frees
-// its `code` up for a fresh attempt and stops it cluttering the resume
-// prompt / admin log indefinitely.
-const ORDER_TIMEOUT_MS = 10 * 60 * 1000;
 
 function generateCode(): string {
   return "KV-" + crypto.randomBytes(4).toString("hex").toUpperCase();
-}
-
-// Opportunistic, same no-cron tradeoff as the DonatePrivilege expiry sweep
-// (see lib/donate-privilege-grants.ts) — checked wherever an order is read
-// or polled, not the instant the 10 minutes are up.
-async function expireIfStale(order: DonateOrder): Promise<DonateOrder> {
-  if (order.status !== "PENDING") return order;
-  if (Date.now() - order.createdAt.getTime() < ORDER_TIMEOUT_MS) return order;
-
-  const claim = await prisma.donateOrder.updateMany({
-    where: { id: order.id, status: "PENDING" },
-    data: { status: "EXPIRED" },
-  });
-  if (claim.count === 0) {
-    // Paid (or expired by a concurrent request) in the meantime.
-    return (await prisma.donateOrder.findUnique({ where: { id: order.id } })) ?? order;
-  }
-
-  const expired: DonateOrder = { ...order, status: "EXPIRED" };
-  await logDonateOrderExpired(expired);
-  return expired;
 }
 
 export type CreateDonateOrderInput = {
@@ -66,7 +33,7 @@ export type CreateDonateOrderResult = { orderId: string } | { error: string };
 
 // Creates the PENDING order the payment page is built around — its `code`
 // is what ties a Donatello donation back to this specific purchase (see
-// checkDonateOrderPayment below).
+// lib/donate-orders.ts).
 export async function createDonateOrder(
   input: CreateDonateOrderInput
 ): Promise<CreateDonateOrderResult> {
@@ -201,8 +168,7 @@ export async function getResumableDonateOrder(): Promise<ResumableDonateOrder | 
 export type CheckDonateOrderResult = { status: "PENDING" | "PAID" | "EXPIRED" } | { error: string };
 
 // Polled from the payment page (client component) every few seconds while
-// it's open — there's no Donatello webhook, so confirmation only happens
-// while someone is actually waiting on this page.
+// it's open. Buyers who close it are picked up by the cron (settleOpenOrders).
 export async function checkDonateOrderPayment(orderId: string): Promise<CheckDonateOrderResult> {
   const session = await auth();
   if (!session?.user) return { error: "Потрібно увійти" };
@@ -224,76 +190,6 @@ export async function checkDonateOrderPayment(orderId: string): Promise<CheckDon
     return { status: (await expireIfStale(order)).status === "EXPIRED" ? "EXPIRED" : "PENDING" };
   }
 
-  const { amountUah, code } = order;
-  const match = donates.find((d) => d.currency === "UAH" && Number(d.amount) >= amountUah && d.message.includes(code));
-  if (!match) {
-    order = await expireIfStale(order);
-    return { status: order.status === "EXPIRED" ? "EXPIRED" : "PENDING" };
-  }
-
-  // Atomic PENDING -> PAID claim, guarding against two concurrent polls
-  // (e.g. the same payment page open in two tabs) both trying to grant the
-  // privilege for this one order.
-  const paidAt = new Date();
-  let claim;
-  try {
-    claim = await prisma.donateOrder.updateMany({
-      where: { id: order.id, status: "PENDING" },
-      data: { status: "PAID", paidAt, donatelloPubId: match.pubId },
-    });
-  } catch (err) {
-    // donatelloPubId is @unique — this would only throw if that same
-    // donation somehow got claimed by another order first, which the
-    // per-order random code should make effectively impossible.
-    await logError("checkDonateOrderPayment: claim failed", err);
-    return { status: "PENDING" };
-  }
-  if (claim.count === 0) {
-    const fresh = await prisma.donateOrder.findUnique({ where: { id: order.id } });
-    return { status: fresh?.status === "PAID" ? "PAID" : "PENDING" };
-  }
-
-  try {
-    // A renewal stacks onto the time the player still has on the same tier
-    // (the "expires soon" DM invites renewing early) instead of restarting
-    // from now and silently dropping the remaining days.
-    const current = await prisma.donatePrivilege.findFirst({
-      where: { nickname: order.nickname, tier: order.tier, revokedAt: null, expiresAt: { gt: paidAt } },
-      orderBy: { expiresAt: "desc" },
-      select: { expiresAt: true },
-    });
-    const startsAt = current?.expiresAt ?? paidAt;
-    await prisma.donatePrivilege.create({
-      data: {
-        nickname: order.nickname,
-        tier: order.tier,
-        iconSymbol: order.iconSymbol,
-        iconColorHex: order.iconColorHex,
-        expiresAt: new Date(startsAt.getTime() + order.months * PRIVILEGE_DURATION_DAYS_PER_MONTH * 24 * 60 * 60 * 1000),
-      },
-    });
-  } catch (err) {
-    // Order is already marked PAID above, so the buyer isn't stuck even if
-    // this fails — but it needs manual follow-up (grant via /admin).
-    await logError("checkDonateOrderPayment: privilege grant failed after marking paid", err);
-  }
-
-  // The actual in-game grant — DonatePrivilege above only drives the site's
-  // own badge, it never touches LuckPerms.
-  await grantDonatePrivilegeInGame({
-    nickname: order.nickname,
-    tier: order.tier,
-    iconSymbol: order.iconSymbol,
-    iconColorHex: order.iconColorHex,
-  });
-
-  await logDonateOrderPaid({ ...order, status: "PAID", paidAt, donatelloPubId: match.pubId });
-
-  // The "Спонсор" card goes to whoever paid — on a gift that's the buyer,
-  // not the recipient who gets the privilege itself.
-  await awardSponsorCard(order.buyerNickname, order.tier);
-
-  revalidatePath(`/profile/${order.nickname}`);
-  revalidatePath(`/profile/${order.buyerNickname}`);
-  return { status: "PAID" };
+  order = (await settleOrder(order, donates)) ?? (await expireIfStale(order));
+  return { status: order.status };
 }

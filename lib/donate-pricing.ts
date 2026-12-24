@@ -24,3 +24,18 @@ export function durationDiscount(months: number): number {
 export function calculateDonateAmount(tier: DonateTierKey, months: number): number {
   return Math.round(TIER_PRICE_UAH[tier] * months * (1 - durationDiscount(months)));
 }
+
+// The donation that pays for an order: its one-time code in the message, in
+// hryvnias, and at least the order's price. Case is ignored because people
+// retype the code by hand.
+export function findOrderPayment<D extends { currency: string; amount: string; message: string | null }>(
+  order: { code: string; amountUah: number },
+  donates: D[]
+): D | undefined {
+  return donates.find(
+    (d) =>
+      d.currency === "UAH" &&
+      Number(d.amount) >= order.amountUah &&
+      !!d.message?.toUpperCase().includes(order.code.toUpperCase())
+  );
+}

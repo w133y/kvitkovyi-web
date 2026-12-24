@@ -185,6 +185,10 @@ model DonatePrivilege {
   expiresAt DateTime
   createdAt DateTime @default(now())
 
+  // When the Minecraft server accepted the grant; null = not yet, retried by
+  // the cron (lib/donate-privilege-grants.ts deliverMissedPrivileges).
+  grantedInGameAt DateTime?
+
   // Set once the in-game grant (LuckPerms group + prefix) has actually been
   // revoked — by the expiry sweep (see lib/donate-privilege-grants.ts) or by
   // an admin manually deleting the row. The row itself is never deleted on
@@ -209,7 +213,8 @@ model DonatePrivilege {
 enum DonateOrderStatus {
   PENDING
   PAID
-  // Never paid within ORDER_TIMEOUT_MS (10 min) of creation — set
+  // Not paid within ORDER_TIMEOUT_MS (10 min) of creation (a later payment
+  // still turns it into PAID, lib/donate-orders.ts settleOpenOrders) — set
   // opportunistically the next time the order is read or polled (same
   // no-cron tradeoff as the DonatePrivilege expiry sweep), not the instant
   // the deadline passes. See lib/actions/donate-order.ts's expireIfStale.
