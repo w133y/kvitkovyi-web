@@ -118,16 +118,43 @@ export const WIKI_SECTIONS: {
     heading: "Бібліотекарі за біомами",
     icon: 233,
     hint: "Які книги в якому біомі",
-    html: `<p>Набір книг залежить від того, з якого біому житель. Важливий саме біом, де він народився: перевезений житель свого набору не змінює.</p>
-<div class="scroll"><table><thead><tr><th>Біом</th><th>Рівні 1–3</th><th>Рівень 5, майстер</th></tr></thead><tbody>
-<tr><td><b>Рівнини</b></td><td>Punch (відкидання стрілою), Smite (кара нежиті), Bane of Arthropods (згуба павуків)</td><td>Protection III (захист)</td></tr>
-<tr><td><b>Пустеля</b></td><td>Fire Protection (вогнетривкість), Thorns (шипи), Infinity (нескінченність)</td><td>Efficiency III (ефективність)</td></tr>
-<tr><td><b>Савана</b></td><td>Knockback (відкидання), Curse of Binding (прокляття прив'язування), Sweeping Edge (розмашистий удар)</td><td>Sharpness III (гострота)</td></tr>
-<tr><td><b>Тайга</b></td><td>Blast Protection (вибухостійкість), Fire Aspect (вогняний меч), Flame (вогняні стріли)</td><td>Fortune II (удача)</td></tr>
-<tr><td><b>Сніги</b></td><td>Aqua Affinity (швидке копання під водою), Looting (здобич), Frost Walker (льодохід)</td><td>Silk Touch (шовковий дотик)</td></tr>
-<tr><td><b>Джунглі</b></td><td>Feather Falling (легке падіння), Projectile Protection (захист від снарядів), Power (сила лука)</td><td>Unbreaking II (незламність)</td></tr>
-<tr><td><b>Болото</b></td><td>Depth Strider (підводна хода), Respiration (підводне дихання), Curse of Vanishing (прокляття зникнення)</td><td>Mending (лагодження)</td></tr></tbody></table></div>
-<p style="margin-top:14px">У джунглях і на болоті сіл немає. Привезіть туди двох жителів і розведіть їх: дитина отримає місцевий біом.</p>
+    html: `<p>Які зачаровані книги продає бібліотекар, залежить від типу жителя, а тип залежить від біому, де він з'явився. Його видно з одягу. Перевезений в інше місце житель типу не змінює.</p>
+<div class="grid vils">
+<div class="vil"><div class="top"><i class="face" style="background-position:-0px 0"></i><div><h3>Рівнини</h3><small>Село: рівнини, лука</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Захист III</b> <small lang="en">Protection</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Поштовх <small lang="en">Punch</small></li><li>Небесна кара <small lang="en">Smite</small></li><li>Загибель членистоногих <small lang="en">Bane of Arthropods</small></li></ul>
+<p class="where"><small>Біоми</small>Рівнини, лука та <b>всі біоми, яких немає в інших картках:</b> ліси, вишневий гай, звичайний пляж і океан, грибні поля, печери</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-64px 0"></i><div><h3>Пустеля</h3><small>Село: пустеля</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Ефективність III</b> <small lang="en">Efficiency</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Захист від вогню <small lang="en">Fire Protection</small></li><li>Шипи <small lang="en">Thorns</small></li><li>Нескінченність <small lang="en">Infinity</small></li></ul>
+<p class="where"><small>Біоми</small>Пустеля, безплідні землі (також лісисті й вивітрені)</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-128px 0"></i><div><h3>Савана</h3><small>Село: савана</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Гострота III</b> <small lang="en">Sharpness</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Відкидання <small lang="en">Knockback</small></li><li>Нищівне лезо <small lang="en">Sweeping Edge</small></li><li>Прокляття прив'язування <small lang="en">Curse of Binding</small></li></ul>
+<p class="where"><small>Біоми</small>Савана, саванне плато, вітряна савана</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-192px 0"></i><div><h3>Тайга</h3><small>Село: тайга</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Удача II</b> <small lang="en">Fortune</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Захист від вибухів <small lang="en">Blast Protection</small></li><li>Сила вогню <small lang="en">Fire Aspect</small></li><li>Полум'я <small lang="en">Flame</small></li></ul>
+<p class="where"><small>Біоми</small>Тайга, одвічна соснова й смерекова тайга, вітряні пагорби (також гравійні), вітряний ліс</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-256px 0"></i><div><h3>Сніги</h3><small>Село: засніжені рівнини</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Шовковий дотик</b> <small lang="en">Silk Touch</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Рідність води <small lang="en">Aqua Affinity</small></li><li>Грабунок <small lang="en">Looting</small></li><li>Льодохід <small lang="en">Frost Walker</small></li></ul>
+<p class="where"><small>Біоми</small>Засніжені рівнини, тайга й пляж, льодяні шипи, замерзла річка, замерзлий океан (також глибокий), гай, засніжені схили, крижані та гострі вершини</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-320px 0"></i><div><h3>Джунглі</h3><small>Сіл немає</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Незламність II</b> <small lang="en">Unbreaking</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Невагомість <small lang="en">Feather Falling</small></li><li>Захист від снарядів <small lang="en">Projectile Protection</small></li><li>Сила <small lang="en">Power</small></li></ul>
+<p class="where"><small>Біоми</small>Джунглі, рідкі джунглі, бамбукові джунглі</p></div>
+<div class="vil"><div class="top"><i class="face" style="background-position:-384px 0"></i><div><h3>Болото</h3><small>Сіл немає</small></div></div>
+<p class="best"><i class="i" style="background-position:-416px -352px;background-size:640px"></i><span><b>Лагодження</b> <small lang="en">Mending</small><br><small>Рівень 5, майстер</small></span></p>
+<p class="m">Рівні 1–3, випадкова з трьох:</p><ul><li>Глибинний бігун <small lang="en">Depth Strider</small></li><li>Дихання <small lang="en">Respiration</small></li><li>Прокляття зникнення <small lang="en">Curse of Vanishing</small></li></ul>
+<p class="where"><small>Біоми</small>Болото, мангрове болото</p></div>
+</div>
+<h3 class="sub">Як отримати потрібного жителя</h3>
+<ul><li><b>Знайти в селі.</b> Села є лише в рівнинах, луках, пустелі, савані, тайзі та засніжених рівнинах.</li>
+<li><b>Розвести в потрібному біомі.</b> З імовірністю 50% дитина буде місцевого типу, інакше візьме тип одного з батьків. Тож на болоті перша дитина може вийти не болотною: розводьте далі.</li>
+<li><b>Вилікувати зомбі-жителя.</b> Важить біом, де він з'явився, а не де ви його лікуєте. Якщо зомбі заразив звичайного жителя, той збереже свій тип.</li></ul>
+<div class="note"><p><b>Печери мають власні біоми.</b> Гра дивиться на біом саме там, де стоїть житель. Якщо розводити під землею, наприклад у пишній печері під джунглями, місцевим типом буде рівнинний. Перевірте біом на екрані F3.</p>
+<p><b>На рівнях 1–3</b> книга трапляється не завжди, бо гра вибирає дві угоди з трьох. На рівні 4 книг немає, а на рівні 5 головна книга є завжди.</p></div>
 <p>Коли житель купує предмет за смарагди, угода витримує до 16 обмінів поспіль.</p>`,
   },
   {

@@ -47,6 +47,16 @@
   .li{display:grid;grid-template-columns:64px minmax(150px,1.1fr) minmax(170px,1.5fr) minmax(180px,1.5fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
   .li .ing{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
   .li .ing span{display:inline-flex;align-items:center;gap:6px}
+  .vils{grid-template-columns:repeat(auto-fill,minmax(262px,1fr));margin-top:18px}
+  .vil{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .vil p,.vil ul{margin:0;font-size:15px}
+  .vil .top{display:flex;gap:14px;align-items:center}
+  .vil .face{flex:none;width:64px;height:64px;background:url(/img/wiki/villagers.png) 0 0/448px 64px;image-rendering:pixelated}
+  .vil .best{display:flex;gap:10px;align-items:center;padding:10px 12px;background:rgba(255,209,57,.09);border:1px solid rgba(255,209,57,.35);border-radius:8px}
+  .vil .best b{color:var(--acc)}
+  .vil ul{padding-left:20px}
+  .vil .where{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+  .vil .where small{display:block}
   .note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:20px 0}
   .note p:last-child{margin:0}
   .scroll{overflow-x:auto}
