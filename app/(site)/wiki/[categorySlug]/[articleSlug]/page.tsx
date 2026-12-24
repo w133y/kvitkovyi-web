@@ -45,12 +45,15 @@ export default async function WikiArticlePage({
     <div className="wiki-layout">
       <WikiSidebar categories={categories} activeArticleId={article.id} />
       <main className="wiki-main">
-        <article className="box2 wiki-article">
-          <h2>
-            <b>{article.title}</b>
-          </h2>
-          <WikiMarkdown content={article.content} />
-        </article>
+        <div className="wiki-petal wiki-tone-leaf">
+          <article className="box2 wiki-article">
+            <h2>
+              <b>{article.title}</b>
+            </h2>
+            <WikiMarkdown content={article.content} />
+          </article>
+        </div>
+        <div className="wiki-stem" aria-hidden="true" />
       </main>
     </div>
   );

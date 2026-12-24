@@ -1,0 +1,205 @@
+/* The thicket and the giant petal every wiki page lies on. */
+
+/* Both layers slide down by exactly one tile and start over, so the climb
+   never ends. */
+.wf-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #0c1208;
+}
+
+.wf-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(8, 12, 6, 0.75), rgba(8, 12, 6, 0.35) 75%);
+}
+
+.wf-back,
+.wf-front {
+    position: absolute;
+    inset: calc(var(--tile) * -1) 0 0;
+    background: url("/img/wiki/azalea-back.png") 50% 0 / var(--tile);
+    image-rendering: pixelated;
+    animation: wf-climb 40s linear infinite;
+}
+
+.wf-back {
+    --tile: 160px;
+    filter: brightness(0.45);
+}
+
+.wf-front {
+    --tile: 256px;
+    background-image: url("/img/wiki/azalea-front.png");
+    filter: brightness(0.65);
+    animation-duration: 28s;
+}
+
+/* Fireflies */
+.wf-bg u {
+    position: absolute;
+    z-index: 1;
+    width: 5px;
+    height: 5px;
+    background: #f4ff9a;
+    box-shadow: 0 0 10px 3px rgba(226, 255, 110, 0.55);
+    animation: wf-blink calc(4s + mod(var(--i), 4) * 1.3s) ease-in-out calc(var(--i) * -1.1s) infinite;
+}
+
+@keyframes wf-climb {
+    to { transform: translateY(var(--tile)); }
+}
+
+@keyframes wf-blink {
+    0%, 100% { opacity: 0; transform: none; }
+    50% { opacity: 1; transform: translate(14px, -18px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wf-back,
+    .wf-front {
+        animation: none;
+    }
+
+    .wf-bg u {
+        display: none;
+    }
+}
+
+/* An article is the tip of a petal: dark outline, textured petal, dark card.
+   The outline and the fill share one stair-stepped pixel shape. */
+.wiki-petal {
+    --p: 6px;
+    --petal: polygon(
+            0 calc(var(--p) * 12), 0 calc(var(--p) * 11), 0 calc(var(--p) * 10), 0 calc(var(--p) * 9), calc(var(--p) * 1)
+            calc(var(--p) * 9), calc(var(--p) * 1) calc(var(--p) * 8), calc(var(--p) * 1) calc(var(--p) * 7),
+            calc(var(--p) * 1) calc(var(--p) * 6), calc(var(--p) * 2) calc(var(--p) * 6), calc(var(--p) * 2) calc(var(--p)
+            * 5), calc(var(--p) * 3) calc(var(--p) * 5), calc(var(--p) * 3) calc(var(--p) * 4), calc(var(--p) * 4)
+            calc(var(--p) * 4), calc(var(--p) * 4) calc(var(--p) * 3), calc(var(--p) * 5) calc(var(--p) * 3),
+            calc(var(--p) * 5) calc(var(--p) * 2), calc(var(--p) * 6) calc(var(--p) * 2), calc(var(--p) * 6) calc(var(--p)
+            * 1), calc(var(--p) * 9) calc(var(--p) * 1), calc(var(--p) * 9) 0, calc(100% - var(--p) * 9) 0, calc(100% -
+            var(--p) * 9) calc(var(--p) * 1), calc(100% - var(--p) * 6) calc(var(--p) * 1), calc(100% - var(--p) * 6)
+            calc(var(--p) * 2), calc(100% - var(--p) * 5) calc(var(--p) * 2), calc(100% - var(--p) * 5) calc(var(--p) *
+            3), calc(100% - var(--p) * 4) calc(var(--p) * 3), calc(100% - var(--p) * 4) calc(var(--p) * 4), calc(100% -
+            var(--p) * 3) calc(var(--p) * 4), calc(100% - var(--p) * 3) calc(var(--p) * 5), calc(100% - var(--p) * 2)
+            calc(var(--p) * 5), calc(100% - var(--p) * 2) calc(var(--p) * 6), calc(100% - var(--p) * 1) calc(var(--p) *
+            6), calc(100% - var(--p) * 1) calc(var(--p) * 7), calc(100% - var(--p) * 1) calc(var(--p) * 8), calc(100% -
+            var(--p) * 1) calc(var(--p) * 9), 100% calc(var(--p) * 9), 100% calc(var(--p) * 10), 100% calc(var(--p) * 11),
+            100% calc(var(--p) * 12), 100% calc(100% - var(--p) * 12), 100% calc(100% - var(--p) * 11), 100% calc(100% -
+            var(--p) * 10), 100% calc(100% - var(--p) * 9), calc(100% - var(--p) * 1) calc(100% - var(--p) * 9), calc(100%
+            - var(--p) * 1) calc(100% - var(--p) * 8), calc(100% - var(--p) * 1) calc(100% - var(--p) * 7), calc(100% -
+            var(--p) * 1) calc(100% - var(--p) * 6), calc(100% - var(--p) * 2) calc(100% - var(--p) * 6), calc(100% -
+            var(--p) * 2) calc(100% - var(--p) * 5), calc(100% - var(--p) * 3) calc(100% - var(--p) * 5), calc(100% -
+            var(--p) * 3) calc(100% - var(--p) * 4), calc(100% - var(--p) * 4) calc(100% - var(--p) * 4), calc(100% -
+            var(--p) * 4) calc(100% - var(--p) * 3), calc(100% - var(--p) * 5) calc(100% - var(--p) * 3), calc(100% -
+            var(--p) * 5) calc(100% - var(--p) * 2), calc(100% - var(--p) * 6) calc(100% - var(--p) * 2), calc(100% -
+            var(--p) * 6) calc(100% - var(--p) * 1), calc(100% - var(--p) * 9) calc(100% - var(--p) * 1), calc(100% -
+            var(--p) * 9) 100%, calc(var(--p) * 9) 100%, calc(var(--p) * 9) calc(100% - var(--p) * 1), calc(var(--p) * 6)
+            calc(100% - var(--p) * 1), calc(var(--p) * 6) calc(100% - var(--p) * 2), calc(var(--p) * 5) calc(100% -
+            var(--p) * 2), calc(var(--p) * 5) calc(100% - var(--p) * 3), calc(var(--p) * 4) calc(100% - var(--p) * 3),
+            calc(var(--p) * 4) calc(100% - var(--p) * 4), calc(var(--p) * 3) calc(100% - var(--p) * 4), calc(var(--p) * 3)
+            calc(100% - var(--p) * 5), calc(var(--p) * 2) calc(100% - var(--p) * 5), calc(var(--p) * 2) calc(100% -
+            var(--p) * 6), calc(var(--p) * 1) calc(100% - var(--p) * 6), calc(var(--p) * 1) calc(100% - var(--p) * 7),
+            calc(var(--p) * 1) calc(100% - var(--p) * 8), calc(var(--p) * 1) calc(100% - var(--p) * 9), 0 calc(100% -
+            var(--p) * 9), 0 calc(100% - var(--p) * 10), 0 calc(100% - var(--p) * 11), 0 calc(100% - var(--p) * 12)
+        );
+    position: relative;
+    z-index: 0;
+    padding: 34px;
+    background: var(--edge);
+    clip-path: var(--petal);
+}
+
+.wiki-petal::before {
+    content: "";
+    position: absolute;
+    inset: var(--p);
+    z-index: -1;
+    background: url("/img/wiki/petal.png") 0 0 / calc(var(--p) * 48), var(--tone);
+    image-rendering: pixelated;
+    clip-path: var(--petal);
+}
+
+.wiki-tone-0 { --tone: #ffd139; --edge: #6b3d00; }
+.wiki-tone-1 { --tone: #ffa02e; --edge: #6e2c00; }
+.wiki-tone-2 { --tone: #f788a4; --edge: #6b1f35; }
+.wiki-tone-leaf { --tone: #6aa84a; --edge: #234416; }
+
+.wiki-petal .wiki-article {
+    background: #17120f;
+}
+
+/* The stem under the petal: fills whatever height is left and fades out. */
+.wiki-layout .wiki-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.wiki-stem {
+    flex: 1 0 170px;
+    width: 140px;
+    margin: -12px auto -7vh;
+    mask-image: linear-gradient(#000 45%, transparent);
+    background: url("/img/wiki/stem.png") 0 0 / 140px 224px;
+    image-rendering: pixelated;
+}
+
+.wiki-layout .wiki-sidebar {
+    background: #131a0e;
+    border: 3px solid #2f5a20;
+    border-radius: 6px;
+}
+
+/* A stone button from the game: raised edge, sinks when pressed. */
+.wiki-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 16px 15px;
+    background: #7d7d7d;
+    border: 3px solid #000;
+    box-shadow: inset 3px 3px 0 #b8b8b8, inset -3px -3px 0 #5c5c5c, inset 0 -8px 0 #4a4a4a;
+    color: #fff;
+    font-family: "Minecraft", sans-serif;
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 #3a3a3a;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wiki-back:hover,
+.wiki-back:focus-visible {
+    background: #7683b8;
+    box-shadow: inset 3px 3px 0 #b5c0ee, inset -3px -3px 0 #525d8c, inset 0 -8px 0 #414a72;
+    color: #ffffa0;
+    outline: none;
+}
+
+.wiki-back:active {
+    padding: 19px 16px 12px;
+    box-shadow: inset 3px 3px 0 #4a4a4a, inset -3px -3px 0 #9a9a9a;
+}
+
+@media (max-width: 900px) {
+    .wiki-petal {
+        --p: 4px;
+        padding: 16px 14px;
+    }
+
+    .wiki-stem {
+        margin-bottom: -3vh;
+    }
+
+    /* Within thumb's reach however far down the page is read. */
+    .wiki-back {
+        position: fixed;
+        left: 12px;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        z-index: 50;
+    }
+}

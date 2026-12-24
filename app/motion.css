@@ -31,22 +31,17 @@
     to { transform: translate(-20px, 105vh); }
 }
 
-/* A new page rises into place. The wiki flower only fades: a transform here
-   would drag its fixed background along. */
+/* A new page rises into place. The wiki backdrop is fixed and stays put. */
 .site-main > * {
     animation: kv-enter 0.4s ease-out;
 }
 
-.site-main > .wiki-home {
-    animation-name: kv-fade;
+.site-main > .wf-bg {
+    animation: none;
 }
 
 @keyframes kv-enter {
     from { opacity: 0; transform: translateY(14px); }
-}
-
-@keyframes kv-fade {
-    from { opacity: 0; }
 }
 
 /* The picture on the front page floats. */
@@ -85,6 +80,62 @@
     30% { transform: translateY(-6px) rotate(-10deg); }
     60% { transform: translateY(0) rotate(8deg); }
     80% { transform: translateY(-2px); }
+}
+
+/* Now and then a bee crosses the big header picture: each one flies for
+   under a quarter of its cycle and stays out of sight for the rest. */
+.hero-bee {
+    --bee: 48px;
+    position: absolute;
+    top: 58%;
+    left: 0;
+    pointer-events: none;
+    filter: brightness(0.85);
+    animation: kv-cross 48s linear 3s infinite backwards;
+}
+
+.hero-bee-back {
+    --bee: 36px;
+    top: 30%;
+    animation: kv-cross-back 70s linear 22s infinite backwards;
+}
+
+.hero-bee-far {
+    --bee: 24px;
+    top: 72%;
+    filter: brightness(0.65);
+    animation-duration: 95s;
+    animation-delay: 45s;
+}
+
+.hero-bee i {
+    display: block;
+    animation: kv-bob 1.7s ease-in-out infinite alternate;
+}
+
+.hero-bee i::before {
+    content: "";
+    display: block;
+    width: var(--bee);
+    height: calc(var(--bee) * 0.75);
+    background: url("/img/wiki/bee.png") 0 0 / 200% 100%;
+    image-rendering: pixelated;
+    animation: kv-flap 0.16s steps(2, jump-none) infinite;
+}
+
+@keyframes kv-cross {
+    0% { transform: translateX(-60px); }
+    22%, 100% { transform: translateX(calc(100vw + 60px)); }
+}
+
+@keyframes kv-cross-back {
+    0% { transform: translateX(calc(100vw + 60px)) scaleX(-1); }
+    22%, 100% { transform: translateX(-60px) scaleX(-1); }
+}
+
+@keyframes kv-bob {
+    from { transform: translateY(-22px) rotate(-6deg); }
+    to { transform: translateY(22px) rotate(6deg); }
 }
 
 /* The footer flower sways and has a visitor. */
@@ -138,6 +189,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .site-petals,
+    .hero-bee,
     .footer-bee {
         display: none;
     }

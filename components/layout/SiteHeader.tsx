@@ -314,9 +314,13 @@ export default function SiteHeader({
                 className="header-img-wide"
               />
             ) : (
-              <Image src="/img/logo.png" alt="Title" width={400} height={400} priority />
+              // The real size: the pulse animation centres by it before the file loads.
+              <Image src="/img/logo.png" alt="Title" width={1024} height={300} priority />
             )}
           </div>
+          <span className="hero-bee" aria-hidden="true"><i /></span>
+          <span className="hero-bee hero-bee-back" aria-hidden="true"><i /></span>
+          <span className="hero-bee hero-bee-far" aria-hidden="true"><i /></span>
         </div>
       )}
     </header>

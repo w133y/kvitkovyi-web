@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { WikiCategoryWithArticles } from "@/lib/actions/wiki";
-import { WIKI_SECTIONS } from "./sections/markup";
-
-const GROUPS = [...new Set(WIKI_SECTIONS.map((s) => s.group))];
+import { WIKI_GROUPS, WIKI_SECTIONS } from "./sections/markup";
 
 // Plain Server Component — the active article is known from the page's own
 // route params, so this doesn't need usePathname/client-side state.
@@ -17,10 +15,10 @@ export default function WikiSidebar({
 }) {
   return (
     <aside className="wiki-sidebar">
-      <h2 className="wiki-sidebar-title">
-        <Link href="/wiki">ВІКІ</Link>
-      </h2>
-      {GROUPS.map((group) => (
+      <Link href="/wiki" className="wiki-back">
+        <span aria-hidden="true">&lt;</span> До квітки
+      </Link>
+      {WIKI_GROUPS.map((group) => (
         <div key={group} className="wiki-sidebar-group">
           <span className="wiki-sidebar-category">{group}</span>
           <ul>

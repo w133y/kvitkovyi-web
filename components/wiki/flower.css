@@ -14,68 +14,62 @@
     pointer-events: none;
 }
 
+/* The tooltip is the visible title; this one is for screen readers. */
 .wiki-home h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     margin: 0;
-    font-family: "Minecraft", sans-serif;
-    font-size: 40px;
-    text-shadow: 4px 4px 0 #000;
-}
-
-.wiki-home p {
-    margin: 4px 0 0;
-    color: #ececec;
-    font-size: 17px;
-    font-weight: 500;
-    text-shadow: 0 1px 4px #000;
-}
-
-/* Azalea thicket. Both layers and the stem slide down by exactly one tile and
-   start over, so the flower seems to climb forever. */
-.wf-bg {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
     overflow: hidden;
-    background: #0c1208;
+    clip-path: inset(50%);
 }
 
-.wf-bg::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(8, 12, 6, 0.75), rgba(8, 12, 6, 0.35) 75%);
+/* No top menu here, so take back the room kept for it. */
+@media (max-width: 1024px) {
+    .wiki-home {
+        margin-top: -84px;
+    }
 }
 
-.wf-back,
-.wf-front {
-    position: absolute;
-    inset: calc(var(--tile) * -1) 0 0;
-    background: url("/img/wiki/azalea-back.png") 50% 0 / var(--tile);
-    image-rendering: pixelated;
-    animation: wf-climb 40s linear infinite;
-}
-
-.wf-back {
-    --tile: 160px;
-    filter: brightness(0.45);
-}
-
-.wf-front {
-    --tile: 256px;
-    background-image: url("/img/wiki/azalea-front.png");
-    filter: brightness(0.65);
-    animation-duration: 28s;
-}
-
-/* Fireflies */
-.wf-bg u {
-    position: absolute;
+/* The game's item tooltip. Title sizes are multiples of the pixel font's grid,
+   otherwise its strokes come out uneven. */
+.wf-tip {
+    position: relative;
     z-index: 1;
-    width: 5px;
-    height: 5px;
-    background: #f4ff9a;
-    box-shadow: 0 0 10px 3px rgba(226, 255, 110, 0.55);
-    animation: wf-blink calc(4s + mod(var(--i), 4) * 1.3s) ease-in-out calc(var(--i) * -1.1s) infinite;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: fit-content;
+    min-width: 300px;
+    max-width: calc(100vw - 32px);
+    margin: 14px auto 0;
+    padding: 12px 18px 13px;
+    box-sizing: border-box;
+    background: rgba(16, 0, 16, 0.94);
+    border: 3px solid;
+    border-image: linear-gradient(#5000ff, #28007f) 1;
+    outline: 3px solid rgba(16, 0, 16, 0.94);
+    text-align: left;
+}
+
+.wf-tip strong {
+    color: #ffff55;
+    font-family: "Minecraft", sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.15;
+    text-shadow: 3px 3px 0 #3f3f15;
+}
+
+.wf-tip span {
+    color: #e4e4e4;
+    font-size: 16px;
+}
+
+.wf-tip em {
+    color: #9a8fb5;
+    font-size: 13px;
+    font-style: normal;
 }
 
 .wiki-flower {
@@ -92,8 +86,6 @@
     width: var(--size);
     height: var(--size);
     margin: 0 auto;
-    font-family: "Minecraft", sans-serif;
-    text-anchor: middle;
     shape-rendering: crispEdges;
     user-select: none;
     -webkit-user-select: none;
@@ -156,10 +148,6 @@
     filter: brightness(1.35);
 }
 
-.wf-core text {
-    fill: #fff;
-}
-
 .wf-play {
     fill: var(--color-gold);
 }
@@ -214,59 +202,6 @@
     animation: kv-flap 0.16s steps(2, jump-none) infinite, kv-face 16s step-end 1.5s infinite;
 }
 
-/* An article is a pixel leaf beside the stem. */
-.wf-leaves {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 34px;
-    max-width: 520px;
-    margin: 20px auto 0;
-    padding: 0 10px 200px;
-    list-style: none;
-}
-
-.wf-leaves li:nth-child(even) {
-    margin-top: 30px;
-}
-
-.wf-leaves li:nth-child(even) a {
-    transform-origin: 0 50%;
-}
-
-.wf-leaves a {
-    --p: 7px;
-    transform-origin: 100% 50%;
-    animation: wf-sway 3.5s ease-in-out infinite alternate;
-    display: grid;
-    place-items: center;
-    min-height: 63px;
-    padding: 12px 18px;
-    background: #4f8a34;
-    box-shadow: inset var(--p) var(--p) 0 #75b552, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #2f5a20;
-    clip-path: polygon(
-        calc(var(--p) * 2) 0, 100% 0, 100% calc(100% - var(--p) * 2), calc(100% - var(--p)) calc(100% - var(--p) * 2),
-        calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p) * 2) calc(100% - var(--p)),
-        calc(100% - var(--p) * 2) 100%, 0 100%, 0 calc(var(--p) * 2), var(--p) calc(var(--p) * 2),
-        var(--p) var(--p), calc(var(--p) * 2) var(--p)
-    );
-    color: #fff;
-    font-family: "Minecraft", sans-serif;
-    font-size: 16px;
-    line-height: 1.2;
-    text-decoration: none;
-    text-shadow: 2px 2px 0 #1d3a12;
-}
-
-.wf-leaves a:hover,
-.wf-leaves a:focus-visible {
-    filter: brightness(1.25);
-}
-
-@keyframes wf-climb {
-    to { transform: translateY(var(--tile)); }
-}
-
 @keyframes wf-bloom {
     from { scale: 0; }
 }
@@ -291,11 +226,6 @@
     to { transform: translateX(1px); }
 }
 
-@keyframes wf-blink {
-    0%, 100% { opacity: 0; transform: none; }
-    50% { opacity: 1; transform: translate(14px, -18px); }
-}
-
 @keyframes wf-fly {
     0%, 100% { transform: translate(calc(var(--size) * -0.75), calc(var(--size) * -0.1)); }
     12% { transform: translate(calc(var(--size) * -0.36), calc(var(--size) * -0.42)); }
@@ -304,11 +234,6 @@
     50% { transform: translate(calc(var(--size) * 0.75), calc(var(--size) * 0.02)); }
     65% { transform: translate(calc(var(--size) * 0.3), calc(var(--size) * 0.34)); }
     80% { transform: translate(calc(var(--size) * -0.12), calc(var(--size) * 0.46)); }
-}
-
-@keyframes wf-sway {
-    from { transform: rotate(-2deg); }
-    to { transform: rotate(3deg); }
 }
 
 @keyframes wf-tick {
@@ -321,8 +246,7 @@
         transition: none !important;
     }
 
-    .wf-bee,
-    .wf-bg u {
+    .wf-bee {
         display: none;
     }
 }

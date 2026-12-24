@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getWikiCategories } from "@/lib/actions/wiki";
 import WikiSidebar from "@/components/wiki/WikiSidebar";
 import WikiSection from "@/components/wiki/sections/WikiSection";
-import { WIKI_SECTIONS } from "@/components/wiki/sections/markup";
+import { WIKI_GROUPS, WIKI_SECTIONS } from "@/components/wiki/sections/markup";
 
 // A built-in section, /wiki/<slug>. The param is named categorySlug only
 // because Next wants one name per level (see [articleSlug] below it).
@@ -28,13 +28,16 @@ export default async function WikiSectionPage(props: Props) {
     <div className="wiki-layout">
       <WikiSidebar categories={categories} activeSection={section.slug} />
       <main className="wiki-main">
-        <article className="box2 wiki-article">
-          <h2>
-            <b>{section.heading}</b>
-          </h2>
-          {/* key: a fresh element per tab, so no listeners carry over. */}
-          <WikiSection key={section.slug} slug={section.slug} html={section.html} />
-        </article>
+        <div className={`wiki-petal wiki-tone-${WIKI_GROUPS.indexOf(section.group) % 3}`}>
+          <article className="box2 wiki-article">
+            <h2>
+              <b>{section.heading}</b>
+            </h2>
+            {/* key: a fresh element per tab, so no listeners carry over. */}
+            <WikiSection key={section.slug} slug={section.slug} html={section.html} />
+          </article>
+        </div>
+        <div className="wiki-stem" aria-hidden="true" />
       </main>
     </div>
   );
