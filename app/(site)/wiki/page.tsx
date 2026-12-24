@@ -1,6 +1,15 @@
-import { redirect } from "next/navigation";
-import { WIKI_SECTIONS } from "@/components/wiki/sections/markup";
+import type { Metadata } from "next";
+import { getWikiCategories } from "@/lib/actions/wiki";
+import WikiFlower from "@/components/wiki/WikiFlower";
 
-export default function WikiIndexPage() {
-  redirect(`/wiki/${WIKI_SECTIONS[0].slug}`);
+export const metadata: Metadata = { title: "Вікі - Квітковий" };
+
+export default async function WikiIndexPage() {
+  return (
+    <div className="wiki-home">
+      <h1>ВІКІ</h1>
+      <p>Проведіть по колу й натисніть серединку</p>
+      <WikiFlower categories={await getWikiCategories()} />
+    </div>
+  );
 }

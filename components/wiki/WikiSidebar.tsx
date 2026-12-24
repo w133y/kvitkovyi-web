@@ -17,7 +17,9 @@ export default function WikiSidebar({
 }) {
   return (
     <aside className="wiki-sidebar">
-      <h2 className="wiki-sidebar-title">ВІКІ</h2>
+      <h2 className="wiki-sidebar-title">
+        <Link href="/wiki">ВІКІ</Link>
+      </h2>
       {GROUPS.map((group) => (
         <div key={group} className="wiki-sidebar-group">
           <span className="wiki-sidebar-category">{group}</span>

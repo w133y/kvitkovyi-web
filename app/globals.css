@@ -7132,6 +7132,11 @@ header nav .auth-widget {
     border-bottom: 1px solid var(--border-soft-color);
 }
 
+.wiki-sidebar-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
 .wiki-sidebar-group ul {
     list-style: none;
     margin: 8px 0 0;

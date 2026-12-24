@@ -1,0 +1,249 @@
+.wiki-home {
+    position: relative;
+    padding-top: 3vh;
+    text-align: center;
+}
+
+/* The stem runs on into the dark instead of ending at the footer. */
+.wiki-home::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 220px;
+    background: linear-gradient(transparent, #000);
+    pointer-events: none;
+}
+
+.wiki-home h1 {
+    margin: 0;
+    font-family: "Minecraft", sans-serif;
+    font-size: 40px;
+    text-shadow: 4px 4px 0 #000;
+}
+
+.wiki-home p {
+    margin: 4px 0 0;
+    color: #ececec;
+    font-size: 17px;
+    font-weight: 500;
+    text-shadow: 0 1px 4px #000;
+}
+
+/* Azalea thicket. Both layers and the stem slide down by exactly one tile and
+   start over, so the flower seems to climb forever. */
+.wf-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #0c1208;
+}
+
+.wf-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(8, 12, 6, 0.75), rgba(8, 12, 6, 0.35) 75%);
+}
+
+.wf-back,
+.wf-front {
+    position: absolute;
+    inset: calc(var(--tile) * -1) 0 0;
+    background: url("/img/wiki/azalea-back.png") 50% 0 / var(--tile);
+    image-rendering: pixelated;
+    animation: wf-climb 40s linear infinite;
+}
+
+.wf-back {
+    --tile: 160px;
+    filter: brightness(0.45);
+}
+
+.wf-front {
+    --tile: 256px;
+    background-image: url("/img/wiki/azalea-front.png");
+    filter: brightness(0.65);
+    animation-duration: 28s;
+}
+
+/* Falling petals */
+.wf-bg b {
+    position: absolute;
+    z-index: 1;
+    top: -20px;
+    width: 8px;
+    height: 8px;
+    background: #e286de;
+    box-shadow: 8px 0 #c45cc4, 0 8px #f8c4f0;
+    animation: wf-fall calc(9s + mod(var(--i), 5) * 2s) linear calc(var(--i) * -1.7s) infinite;
+}
+
+.wiki-flower {
+    --size: min(672px, 100vw - 12px, max(440px, 74svh));
+    position: relative;
+    min-height: calc(var(--size) + 60svh);
+    padding-top: 8px;
+    overflow: hidden;
+}
+
+.wf-dial {
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    margin: 0 auto;
+    font-family: "Minecraft", sans-serif;
+    text-anchor: middle;
+    shape-rendering: crispEdges;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    pointer-events: none;
+    /* Circling over the petals must turn the dial, not scroll the page. Set
+       here because inline SVG links ignore touch-action. */
+    touch-action: none;
+}
+
+.wf-dial a {
+    outline: none;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.wf-dial image {
+    image-rendering: pixelated;
+}
+
+.wf-shadow {
+    opacity: 0.45;
+}
+
+.wf-hit {
+    fill: transparent;
+}
+
+.wf-art {
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    transform-box: view-box;
+    filter: brightness(0.86);
+    transition: translate 0.12s steps(3), filter 0.12s;
+    animation: wf-bloom 0.4s steps(6) calc(0.15s + var(--i) * 50ms) backwards;
+}
+
+.wf-petal.selected .wf-art {
+    translate: var(--x) var(--y);
+    filter: brightness(1.12);
+}
+
+.wf-petal:focus-visible .wf-art {
+    filter: brightness(1.35);
+}
+
+.wf-core text {
+    fill: #fff;
+}
+
+.wf-play {
+    fill: var(--color-gold);
+}
+
+.wf-core:hover,
+.wf-core:focus-visible {
+    filter: brightness(1.35);
+}
+
+.wf-core:active {
+    filter: brightness(0.8);
+}
+
+.wf-current {
+    animation: wf-tick 0.12s steps(2);
+}
+
+.wf-stem {
+    position: absolute;
+    top: calc(var(--size) * 0.8);
+    bottom: 0;
+    left: 50%;
+    width: 140px;
+    translate: -50% 0;
+    overflow: hidden;
+}
+
+.wf-stem i {
+    --tile: 224px;
+    position: absolute;
+    inset: calc(var(--tile) * -1) 0 0;
+    background: url("/img/wiki/stem.png") 0 0 / 140px var(--tile);
+    image-rendering: pixelated;
+    animation: wf-climb 14s linear infinite;
+}
+
+/* An article is a pixel leaf beside the stem. */
+.wf-leaves {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 34px;
+    max-width: 520px;
+    margin: 20px auto 0;
+    padding: 0 10px 200px;
+    list-style: none;
+}
+
+.wf-leaves li:nth-child(even) {
+    margin-top: 30px;
+}
+
+.wf-leaves a {
+    --p: 7px;
+    display: grid;
+    place-items: center;
+    min-height: 63px;
+    padding: 12px 18px;
+    background: #4f8a34;
+    box-shadow: inset var(--p) var(--p) 0 #75b552, inset calc(var(--p) * -1) calc(var(--p) * -1) 0 #2f5a20;
+    clip-path: polygon(
+        calc(var(--p) * 2) 0, 100% 0, 100% calc(100% - var(--p) * 2), calc(100% - var(--p)) calc(100% - var(--p) * 2),
+        calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p) * 2) calc(100% - var(--p)),
+        calc(100% - var(--p) * 2) 100%, 0 100%, 0 calc(var(--p) * 2), var(--p) calc(var(--p) * 2),
+        var(--p) var(--p), calc(var(--p) * 2) var(--p)
+    );
+    color: #fff;
+    font-family: "Minecraft", sans-serif;
+    font-size: 16px;
+    line-height: 1.2;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 #1d3a12;
+}
+
+.wf-leaves a:hover,
+.wf-leaves a:focus-visible {
+    filter: brightness(1.25);
+}
+
+@keyframes wf-climb {
+    to { transform: translateY(var(--tile)); }
+}
+
+@keyframes wf-fall {
+    50% { transform: translate(60px, 52vh); }
+    to { transform: translate(-20px, 105vh); }
+}
+
+@keyframes wf-bloom {
+    from { scale: 0; }
+}
+
+@keyframes wf-tick {
+    from { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wiki-home * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

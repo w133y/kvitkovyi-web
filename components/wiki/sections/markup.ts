@@ -1,11 +1,20 @@
 // The built-in wiki pages: one per sidebar tab at /wiki/<slug>. init.js fills
 // in the lists. Articles written in /admin live next to them.
-export const WIKI_SECTIONS: { slug: string; group: string; title: string; heading: string; html: string }[] = [
+export const WIKI_SECTIONS: {
+  slug: string;
+  group: string;
+  title: string;
+  heading: string;
+  /** Cell in /guide/img/icons.png (20×20), drawn on the flower at /wiki. */
+  icon: number;
+  html: string;
+}[] = [
   {
     slug: "kuhnia",
     group: "Їжа й напої",
     title: "Кухня",
     heading: "Кухня: з чого почати",
+    icon: 215,
     html: `<img class="hero" src="/guide/img/kitchen.png" width="1500" height="1150" alt="Кухня з плитою, казаном, дошкою, краном, дистилятором і накритим столом">
 <p>Для більшості рецептів вистачить казана, дошки з ножем і миски. Їхні крафти є в розділі <a href="/wiki/krafty" style="color:var(--acc)">Крафти</a>.</p>
 <div class="row">
@@ -21,6 +30,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Їжа й напої",
     title: "Страви",
     heading: "Страви",
+    icon: 121,
     html: `<p>Шукайте за назвою страви або продуктом, який у вас є, наприклад «картопля». Порядок інгредієнтів у казані не важливий.</p>
 <div class="tools"><input type="search" id="q" placeholder="Назва страви або продукт" aria-label="Пошук страв"></div>
 <div class="tools" id="secs" style="margin-top:0" role="group" aria-label="Тип страви"></div>
@@ -36,6 +46,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Їжа й напої",
     title: "Грядки",
     heading: "Нові культури",
+    icon: 40,
     html: `<p>Достиглу рослину збирайте через ПКМ, пересаджувати не треба. Коса робить те саме одразу на площі 3×3. Фермери в селах купують урожай за смарагди.</p><div class="row" id="crops"></div>`,
   },
   {
@@ -43,6 +54,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Їжа й напої",
     title: "Вино",
     heading: "Вино з дистилятора",
+    icon: 290,
     html: `<div class="row" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
 <article class="fig"><img src="/guide/img/distiller.png" alt="Бочка, дистилятор і чан, поставлені в ряд"><div><h3>Як поставити</h3><ol><li>Станьте обличчям до дистилятора: чан має бути справа від нього, а бочка чи скриня для пляшок за потреби зліва.</li><li>Покладіть воду й фрукти за рецептом нижче.</li><li>Вино вариться один ігровий день (20 хвилин), пиво 15 секунд.</li><li>Напій збереться в чані. Розлийте його в скляні пляшечки.</li></ol></div></article>
 <article class="fig"><img src="/guide/img/cellar.png" alt="Винні полиці, бочка й календар"><div><h3>Витримка</h3><p>Що старше вино, то довший ефект. Один винний рік триває 16 ігрових днів, тобто 5 годин 20 хвилин реального часу.</p><p>Вино дозріває будь-де: в інвентарі, скрині чи на полиці. Натисніть ПКМ по календарю з пляшкою в руці, щоб дізнатися її вік.</p></div></article></div>
@@ -54,6 +66,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Їжа й напої",
     title: "Броварня",
     heading: "Броварня: пиво, міцне й чаї",
+    icon: 133,
     html: `<p>Це окрема система зі звичайними казаном, варильною стійкою та бочкою. Якість залежить від точності: кількість, хвилини, деревина й вік мають збігатися з рецептом.</p>
 <div class="row">
 <article class="fig"><img src="/guide/img/brew_cook.png" alt="Казан із водою над багаттям"><div><h3>Варіння</h3><ol><li>Поставте повний казан води над багаттям, вогнем, лавою чи магматичним блоком.</li><li>Кидайте інгредієнти через ПКМ.</li><li>ПКМ годинником показує, скільки хвилин минуло.</li><li>Коли час вийшов, наберіть 3 пляшечки.</li></ol></div></article>
@@ -71,6 +84,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Предмети",
     title: "Крафти",
     heading: "Кастомні крафти",
+    icon: 248,
     html: `<p>Схеми взято прямо з файлів сервера. Там, де написано «без форми», предмети можна класти в будь-які клітинки.</p>
 <div class="tools" id="cf" role="group" aria-label="Група крафтів"></div><div class="grid" id="crafts" style="grid-template-columns:repeat(auto-fill,minmax(262px,1fr))"></div>
 <h3 class="sub">Каменеріз уміє більше</h3><p>На сервері стоїть OmniCut, тож у каменерізі можна:</p>
@@ -83,6 +97,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Предмети",
     title: "Елітри",
     heading: "Оздоблені елітри",
+    icon: 298,
     html: `<p>Елітри можна прикрасити у ковальському столі, як броню. Чари й міцність зберігаються, а шаблон витрачається.</p>
 <div class="smith" id="smith"></div><div class="tools" id="mats" role="group" aria-label="Матеріал оздоблення"></div><div class="wing" id="wing"></div>
 <p class="count">Енд поки закритий, тож нові елітри з'являться після його відкриття.</p>`,
@@ -92,6 +107,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Предмети",
     title: "Бібліотекарі",
     heading: "Бібліотекарі за біомами",
+    icon: 233,
     html: `<p>Набір книг залежить від того, з якого біому житель. Важливий саме біом, де він народився: перевезений житель свого набору не змінює.</p>
 <div class="scroll"><table><thead><tr><th>Біом</th><th>Рівні 1–3</th><th>Рівень 5, майстер</th></tr></thead><tbody>
 <tr><td><b>Рівнини</b></td><td>Punch (відкидання стрілою), Smite (кара нежиті), Bane of Arthropods (згуба павуків)</td><td>Protection III (захист)</td></tr>
@@ -109,6 +125,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Сервер",
     title: "Квітки й магазин",
     heading: "Квітки й магазин",
+    icon: 346,
     html: `<p>Квітки (✿) є валютою сервера. За них купують меблі, капелюхи, рюкзаки й кульки.</p>
 <div class="row">
 <article class="fig"><div><h3>Як заробити</h3><ul><li><b>Голосуйте за сервер:</b> 1 квітка за кожен голос на <a href="https://allmc.in.ua/mc-kvitkovyi-pp-ua" target="_blank" rel="noopener" style="color:var(--acc)">AllMC</a> і <a href="https://monicore.com.ua/server/34/%D0%BA%D0%B2%D1%96%D1%82%D0%BA%D0%BE%D0%B2%D0%B8%D0%B9" target="_blank" rel="noopener" style="color:var(--acc)">MoniCore</a>. Вкажіть там свій нік із гри. Посилання є і в <code>/vote</code>.</li><li><b>Грайте:</b> 1 квітка за кожні 60 хвилин активної гри, до 3 на день. Час в AFK не рахується.</li></ul></div></article>
@@ -127,6 +144,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     group: "Сервер",
     title: "Розваги й команди",
     heading: "Розваги й команди",
+    icon: 261,
     html: `<dl class="cmd">
 <div><dt><code>/imageframe create назва посилання ширина висота</code></dt><dd>Картинка з інтернету на картах. Візьміть порожні карти: по одній на кожну рамку, тобто для 3×2 потрібно 6. До 10 картинок на гравця.</dd></div>
 <div><dt><code>/cd create remote "посилання" "назва"</code></dt><dd>Записує на платівку в руці трек із YouTube або SoundCloud до 20 хвилин. Звучить на 64 блоки. Потрібен мод Simple Voice Chat.</dd></div>
