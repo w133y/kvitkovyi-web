@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDonateOrder } from "@/lib/actions/donate-order";
-import { DONATELLO_PAGE_URL } from "@/lib/donatello";
+import { getDonatelloPageUrl } from "@/lib/donatello";
 import { FLORIST_SYMBOL, FLORIST_COLOR_HEX } from "@/lib/minecraft-symbols";
 import PaymentStatusPoller from "@/components/shop/PaymentStatusPoller";
 import DonateCodeCopy from "@/components/shop/DonateCodeCopy";
@@ -77,7 +77,7 @@ export default async function DonatePaymentPage({
         </div>
 
         {!expired && (
-          <DonateCodeCopy code={order.code} amountUah={order.amountUah} donatelloUrl={DONATELLO_PAGE_URL} />
+          <DonateCodeCopy code={order.code} amountUah={order.amountUah} donatelloUrl={await getDonatelloPageUrl()} />
         )}
 
         <PaymentStatusPoller

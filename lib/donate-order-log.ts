@@ -158,3 +158,22 @@ export async function logDonatePrivilegeRevoked(params: {
     ],
   });
 }
+
+// Everyone should notice when donations start going somewhere else.
+export async function logDonatelloAccountChanged(page: string, adminName: string): Promise<void> {
+  const channelId = getLogChannelId();
+  if (!channelId) return;
+  await sendDiscordMessage(channelId, {
+    embeds: [
+      {
+        title: "Змінено сторінку донатів",
+        color: 0xffd139,
+        fields: [
+          { name: "Донати йдуть на", value: `donatello.to/${page}`, inline: true },
+          { name: "Змінив", value: `🛠️ ${adminName}`, inline: true },
+        ],
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  });
+}

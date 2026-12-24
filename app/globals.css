@@ -6660,6 +6660,7 @@ header nav .auth-widget {
 }
 
 .admin-field input[type="text"],
+.admin-field input[type="password"],
 .admin-field input[type="number"],
 .admin-field select,
 .admin-field textarea {
@@ -6683,6 +6684,7 @@ header nav .auth-widget {
 }
 
 .admin-field input[type="text"]:focus,
+.admin-field input[type="password"]:focus,
 .admin-field input[type="number"]:focus,
 .admin-field select:focus,
 .admin-field textarea:focus {

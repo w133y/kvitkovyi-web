@@ -6,6 +6,7 @@ import { listPrivileges } from "@/lib/actions/donate-privileges";
 import { getGallerySettings, listGalleryPhotosForAdmin } from "@/lib/actions/gallery";
 import { getAdminLogs, getErrorLoggingEnabled } from "@/lib/actions/admin-log";
 import { listWikiCategoriesForAdmin } from "@/lib/actions/wiki";
+import { getDonatelloPageUrl } from "@/lib/donatello";
 import { getWikiSections } from "@/lib/wiki-sections";
 import { listCosmeticDrafts, listPublishedCosmetics } from "@/lib/actions/cosmetics-admin";
 import AchievementsAdmin from "@/components/admin/AchievementsAdmin";
@@ -16,6 +17,7 @@ import AdminWiki from "@/components/admin/AdminWiki";
 import AdminLog from "@/components/admin/AdminLog";
 import CosmeticsAdmin from "@/components/admin/CosmeticsAdmin";
 import SitePagesAdmin from "@/components/admin/SitePagesAdmin";
+import DonatelloAdmin from "@/components/admin/DonatelloAdmin";
 import HeroImageAdmin from "@/components/admin/HeroImageAdmin";
 import ServerIpAdmin from "@/components/admin/ServerIpAdmin";
 import MapMarkersAdmin from "@/components/admin/MapMarkersAdmin";
@@ -67,6 +69,7 @@ export default async function AdminPage() {
     season,
     heroImage,
     wikiSections,
+    donatelloPage,
   ] = await Promise.all([
     playersTab ? listAchievements() : [],
     playersTab ? listPrivileges() : [],
@@ -84,6 +87,7 @@ export default async function AdminPage() {
     seasonAndServer ? getSeasonAdminData() : null,
     getHeroImage(),
     getWikiSections(),
+    getDonatelloPageUrl(),
   ]);
 
   const section = (title: string, content: React.ReactNode) => (
@@ -112,6 +116,7 @@ export default async function AdminPage() {
                 {section("Сезон", <SeasonAdmin data={season} />)}
                 {section("Сервер", <ServerIpAdmin initialIp={serverInfo.ip} initialVersion={serverInfo.version} />)}
                 {section("Фото на головній", <HeroImageAdmin initialUrl={heroImage} />)}
+                {section("Донати", <DonatelloAdmin initialPage={donatelloPage} />)}
                 {section("Вкладки сайту", <SitePagesAdmin initialDisabled={disabledPages} />)}
               </>
             ),

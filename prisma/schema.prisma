@@ -735,6 +735,10 @@ model SiteSettings {
   serverIp String @default("mc.kvitkovyi.pp.ua")
   // Game version shown next to it ("з версії …" / "на версії …").
   serverVersion String @default("26.3")
+  // Donatello page donations go to and its API key; null = the one in .env.
+  // The key is a secret: select it only in lib/donatello.ts.
+  donatelloPage String?
+  donatelloKey  String?
   // Home page picture: its key in the upload store, null = the built-in one.
   heroImageKey String?
   // Discord ids granted site admin from the Discord admin panel
