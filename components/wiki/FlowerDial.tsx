@@ -127,11 +127,34 @@ export default function FlowerDial({
               {p.layers.map((l) => (
                 <path key={l.fill} {...l} />
               ))}
-              <Icon n={p.icon} x={mid + x * 34} y={mid + y * 34} size={12} />
+              <g className="wf-icon">
+                <Icon n={p.icon} x={mid + x * 34} y={mid + y * 34} size={12} />
+              </g>
             </g>
           </Link>
         );
       })}
+      {/* key: a new choice restarts the pollen burst. */}
+      <g key={current.href} className="wf-pollen" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => {
+          const a = selected * turn + (i - 4) * 0.42;
+          return (
+            <rect
+              key={i}
+              x={Math.round(mid + Math.sin(selected * turn) * 40)}
+              y={Math.round(mid - Math.cos(selected * turn) * 40)}
+              width={1}
+              height={1}
+              style={
+                {
+                  "--x": `${Math.round(Math.sin(a) * (7 + (i % 3) * 3))}px`,
+                  "--y": `${Math.round(-Math.cos(a) * (7 + (i % 3) * 3))}px`,
+                } as CSSProperties
+              }
+            />
+          );
+        })}
+      </g>
       <Link href={current.href} className="wf-core" aria-label={`Відкрити: ${current.title}`}>
         {core.map((l) => (
           <path key={l.fill} {...l} />

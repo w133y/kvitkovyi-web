@@ -8,6 +8,7 @@ export default function SiteFooter() {
           <div className="footer-logo">
             <img src="/icon.ico" alt="Server Icon" className="server-icon" />
             <span className="server-name">Квітковий</span>
+            <span className="footer-bee" aria-hidden="true" />
           </div>
 
           <nav className="footer-nav">

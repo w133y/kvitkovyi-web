@@ -67,16 +67,15 @@
     animation-duration: 28s;
 }
 
-/* Falling petals */
-.wf-bg b {
+/* Fireflies */
+.wf-bg u {
     position: absolute;
     z-index: 1;
-    top: -20px;
-    width: 8px;
-    height: 8px;
-    background: #e286de;
-    box-shadow: 8px 0 #c45cc4, 0 8px #f8c4f0;
-    animation: wf-fall calc(9s + mod(var(--i), 5) * 2s) linear calc(var(--i) * -1.7s) infinite;
+    width: 5px;
+    height: 5px;
+    background: #f4ff9a;
+    box-shadow: 0 0 10px 3px rgba(226, 255, 110, 0.55);
+    animation: wf-blink calc(4s + mod(var(--i), 4) * 1.3s) ease-in-out calc(var(--i) * -1.1s) infinite;
 }
 
 .wiki-flower {
@@ -129,12 +128,28 @@
     transform-box: view-box;
     filter: brightness(0.86);
     transition: translate 0.12s steps(3), filter 0.12s;
-    animation: wf-bloom 0.4s steps(6) calc(0.15s + var(--i) * 50ms) backwards;
+    animation:
+        wf-bloom 0.4s steps(6) calc(0.15s + var(--i) * 50ms) backwards,
+        wf-breathe 5s calc(1.5s + var(--i) * 0.16s) infinite;
 }
 
 .wf-petal.selected .wf-art {
     translate: var(--x) var(--y);
     filter: brightness(1.12);
+}
+
+.wf-petal.selected .wf-icon {
+    animation: wf-hop 0.7s steps(3) infinite alternate;
+}
+
+.wf-pollen rect {
+    fill: #fff3a8;
+    opacity: 0;
+    animation: wf-burst 0.7s steps(9);
+}
+
+.wf-play {
+    animation: wf-nudge 0.9s steps(2) infinite alternate;
 }
 
 .wf-petal:focus-visible .wf-art {
@@ -181,6 +196,24 @@
     animation: wf-climb 14s linear infinite;
 }
 
+/* The bee circles the flower; the inner sprite turns round halfway. */
+.wf-bee {
+    position: absolute;
+    top: calc(var(--size) / 2);
+    left: calc(50% - 32px);
+    pointer-events: none;
+    animation: wf-fly 16s ease-in-out 1.5s infinite backwards;
+}
+
+.wf-bee i {
+    display: block;
+    width: 64px;
+    height: 48px;
+    background: url("/img/wiki/bee.png") 0 0 / 200% 100%;
+    image-rendering: pixelated;
+    animation: kv-flap 0.16s steps(2, jump-none) infinite, kv-face 16s step-end 1.5s infinite;
+}
+
 /* An article is a pixel leaf beside the stem. */
 .wf-leaves {
     position: relative;
@@ -197,8 +230,14 @@
     margin-top: 30px;
 }
 
+.wf-leaves li:nth-child(even) a {
+    transform-origin: 0 50%;
+}
+
 .wf-leaves a {
     --p: 7px;
+    transform-origin: 100% 50%;
+    animation: wf-sway 3.5s ease-in-out infinite alternate;
     display: grid;
     place-items: center;
     min-height: 63px;
@@ -228,13 +267,48 @@
     to { transform: translateY(var(--tile)); }
 }
 
-@keyframes wf-fall {
-    50% { transform: translate(60px, 52vh); }
-    to { transform: translate(-20px, 105vh); }
-}
-
 @keyframes wf-bloom {
     from { scale: 0; }
+}
+
+@keyframes wf-breathe {
+    0%, 16%, 100% { transform: none; }
+    4%, 12% { transform: translate(calc(var(--x) / 3), calc(var(--y) / 3)); }
+}
+
+@keyframes wf-hop {
+    from { transform: translateY(0.5px); }
+    to { transform: translateY(-1.5px); }
+}
+
+@keyframes wf-burst {
+    from { opacity: 1; transform: none; }
+    70% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+
+@keyframes wf-nudge {
+    to { transform: translateX(1px); }
+}
+
+@keyframes wf-blink {
+    0%, 100% { opacity: 0; transform: none; }
+    50% { opacity: 1; transform: translate(14px, -18px); }
+}
+
+@keyframes wf-fly {
+    0%, 100% { transform: translate(calc(var(--size) * -0.75), calc(var(--size) * -0.1)); }
+    12% { transform: translate(calc(var(--size) * -0.36), calc(var(--size) * -0.42)); }
+    25% { transform: translate(calc(var(--size) * 0.02), calc(var(--size) * -0.5)); }
+    37% { transform: translate(calc(var(--size) * 0.36), calc(var(--size) * -0.34)); }
+    50% { transform: translate(calc(var(--size) * 0.75), calc(var(--size) * 0.02)); }
+    65% { transform: translate(calc(var(--size) * 0.3), calc(var(--size) * 0.34)); }
+    80% { transform: translate(calc(var(--size) * -0.12), calc(var(--size) * 0.46)); }
+}
+
+@keyframes wf-sway {
+    from { transform: rotate(-2deg); }
+    to { transform: rotate(3deg); }
 }
 
 @keyframes wf-tick {
@@ -245,5 +319,10 @@
     .wiki-home * {
         animation: none !important;
         transition: none !important;
+    }
+
+    .wf-bee,
+    .wf-bg u {
+        display: none;
     }
 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ScrollReveal from "@/components/layout/ScrollReveal";
+import SitePetals from "@/components/layout/SitePetals";
 import CookieConsent from "@/components/layout/CookieConsent";
 import UserMenu from "@/components/auth/UserMenu";
 import UserMenuSkeleton from "@/components/auth/UserMenuSkeleton";
@@ -13,6 +14,7 @@ import { getHiddenPagesForViewer } from "@/lib/page-access";
 import { ubuntuSans } from "@/lib/fonts";
 import "../fontawesome.css";
 import "../globals.css";
+import "../motion.css";
 
 export const metadata: Metadata = {
   title: "Квітковий",
@@ -51,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             />
             <main className="site-main">{children}</main>
           </div>
+          <SitePetals />
           <ScrollReveal />
           <SiteFooter />
           {session && <ResumeDonatePrompt />}

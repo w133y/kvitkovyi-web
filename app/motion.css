@@ -1,0 +1,151 @@
+/* Decorative motion shared by every page. Only transform and opacity, so it
+   stays cheap on phones; all of it is off under "reduce motion" (bottom). */
+
+.site-petals {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* Faint enough to read text over. */
+    opacity: 0.6;
+}
+
+.site-petals i {
+    position: absolute;
+    top: -20px;
+    width: 8px;
+    height: 8px;
+    background: #e286de;
+    box-shadow: 8px 0 #c45cc4, 0 8px #f8c4f0;
+    animation: kv-fall calc(11s + mod(var(--i), 5) * 2s) linear calc(var(--i) * -1.9s) infinite;
+}
+
+.site-petals i:nth-child(even) {
+    background: #ffd139;
+    box-shadow: 8px 0 #ff9900, 0 8px #ffe47a;
+}
+
+@keyframes kv-fall {
+    50% { transform: translate(60px, 52vh); }
+    to { transform: translate(-20px, 105vh); }
+}
+
+/* A new page rises into place. The wiki flower only fades: a transform here
+   would drag its fixed background along. */
+.site-main > * {
+    animation: kv-enter 0.4s ease-out;
+}
+
+.site-main > .wiki-home {
+    animation-name: kv-fade;
+}
+
+@keyframes kv-enter {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes kv-fade {
+    from { opacity: 0; }
+}
+
+/* The picture on the front page floats. */
+.boximage img {
+    animation: kv-float 6s ease-in-out infinite alternate;
+}
+
+@keyframes kv-float {
+    to { transform: translateY(-10px); }
+}
+
+/* Icons hop when their button, card or link is pointed at. */
+@media (hover: hover) {
+    :is(.custom-button, .feature, .stat-box, .shop-category-card, .cosmetics-add-btn, .social-icon):hover i {
+        animation: kv-hop 0.45s ease-out;
+    }
+
+    .menutext > li > a {
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .menutext > li > a:hover {
+        transform: translateY(-3px);
+    }
+}
+
+.custom-button i,
+.stat-box i,
+.feature i,
+.shop-category-card i,
+.social-icon i {
+    display: inline-block;
+}
+
+@keyframes kv-hop {
+    30% { transform: translateY(-6px) rotate(-10deg); }
+    60% { transform: translateY(0) rotate(8deg); }
+    80% { transform: translateY(-2px); }
+}
+
+/* The footer flower sways and has a visitor. */
+.footer-logo {
+    position: relative;
+}
+
+.footer-logo .server-icon {
+    transform-origin: 50% 100%;
+    animation: kv-sway 2.8s ease-in-out infinite alternate;
+}
+
+.footer-bee {
+    position: absolute;
+    top: -26px;
+    left: 0;
+    pointer-events: none;
+    animation: kv-visit 9s ease-in-out infinite;
+}
+
+.footer-bee::before {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 24px;
+    background: url("/img/wiki/bee.png") 0 0 / 200% 100%;
+    image-rendering: pixelated;
+    animation: kv-flap 0.16s steps(2, jump-none) infinite, kv-face 9s step-end infinite;
+}
+
+@keyframes kv-sway {
+    from { transform: rotate(-7deg); }
+    to { transform: rotate(7deg); }
+}
+
+@keyframes kv-visit {
+    0%, 100% { transform: translate(8px, 2px); }
+    20% { transform: translate(70px, -14px); }
+    50% { transform: translate(170px, 4px); }
+    75% { transform: translate(60px, -16px); }
+}
+
+@keyframes kv-flap {
+    to { background-position: 100% 0; }
+}
+
+@keyframes kv-face {
+    0% { scale: 1 1; }
+    50% { scale: -1 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-petals,
+    .footer-bee {
+        display: none;
+    }
+
+    .site-main > *,
+    .boximage img,
+    .footer-logo .server-icon,
+    :is(.custom-button, .feature, .stat-box, .shop-category-card, .cosmetics-add-btn, .social-icon):hover i {
+        animation: none;
+    }
+}

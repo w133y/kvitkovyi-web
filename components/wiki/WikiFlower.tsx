@@ -25,8 +25,8 @@ export default function WikiFlower({ categories }: { categories: WikiCategoryWit
       <div className="wf-bg" aria-hidden="true">
         <i className="wf-back" />
         <i className="wf-front" />
-        {Array.from({ length: 16 }, (_, i) => (
-          <b key={i} style={{ "--i": i, left: `${(i * 37 + 5) % 100}%` } as CSSProperties} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <u key={i} style={{ "--i": i, left: `${(i * 53 + 9) % 100}%`, top: `${(i * 31 + 12) % 90}%` } as CSSProperties} />
         ))}
       </div>
       <nav className="wiki-flower" aria-label="Розділи вікі">
@@ -34,6 +34,9 @@ export default function WikiFlower({ categories }: { categories: WikiCategoryWit
           <i />
         </div>
         <FlowerDial petals={PETALS} core={FLOWER.core} shadow={FLOWER.shadow} grid={GRID} coreRadius={CORE} />
+        <div className="wf-bee" aria-hidden="true">
+          <i />
+        </div>
         <ul className="wf-leaves">
           {leaves.map((a) => (
             <li key={a.id}>
