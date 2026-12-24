@@ -7171,7 +7171,6 @@ header nav .auth-widget {
 
 /* .wiki-main's card children reuse .box2 directly (same dark card, same
    border-radius) — only the extra spacing/typography below is wiki-specific. */
-.wiki-welcome h2,
 .wiki-article h2 {
     position: relative;
     color: var(--text-primary);
@@ -7187,7 +7186,6 @@ header nav .auth-widget {
 
 /* A short, bold brand-gradient bar reads as a much more deliberate
    "this is the title" marker than a thin full-width gray line did. */
-.wiki-welcome h2::after,
 .wiki-article h2::after {
     content: "";
     position: absolute;
@@ -7199,7 +7197,6 @@ header nav .auth-widget {
     background: var(--brand-gradient);
 }
 
-.wiki-main .wiki-welcome,
 .wiki-main .wiki-article {
     /* Both reuse .box2 for a dark card base, but .box2's own margin rule
        is actually written as "body .box2" — a higher-specificity compound
@@ -7306,7 +7303,12 @@ header nav .auth-widget {
         position: static;
     }
 
-    .wiki-welcome,
+    /* The menu sits above the text here: links in rows keep it short. */
+    .wiki-sidebar-group ul {
+        display: flex;
+        flex-flow: row wrap;
+    }
+
     .wiki-article {
         padding: 20px;
     }

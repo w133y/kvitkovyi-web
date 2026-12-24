@@ -1,26 +1,16 @@
 /* The site's global element styles (body p, header, .row…) would leak in, so
    everything inside is reset first. The doubled class outranks them. */
-.guide.guide * { all: revert; }
-.guide.guide {
+.wiki-section.wiki-section * { all: revert; }
+.wiki-section.wiki-section {
   --bg:var(--bg-page);--card:var(--panel-bg);--ink:var(--text-primary);--mute:var(--text-secondary);--line:rgba(255,255,255,.1);
   --acc:var(--color-gold);--accbg:var(--color-gold);--slot:#3a3a3a;--slotd:#1a1a1a;--slotl:#5a5a5a;
   width:100%;color:var(--ink);font:16px/1.55 var(--font-ubuntu-sans),sans-serif;text-align:left;
   *{box-sizing:border-box}
-  h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance;font-weight:750}
-  h1,h2{font-family:var(--font-ubuntu-sans),sans-serif}
-  /* Room for the title bar .wiki-article h2::after draws, and for the fixed site nav on #links. */
-  h2{position:relative;padding-bottom:14px;margin-bottom:18px}
-  section{scroll-margin-top:80px}
-  h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:-.02em}
-  h2{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.01em}
+  h3{line-height:1.15;margin:0;text-wrap:balance;font-weight:750}
   h3{font-size:19px}
+  .hero{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:1500/1150;margin:0 auto 24px}
   p{margin:0 0 12px;max-width:66ch}
   code{font:600 .92em ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-  .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:center;padding-top:28px;padding-bottom:20px}
-  .hero img{width:100%;height:auto;aspect-ratio:1500/1150;display:block}
-  .hero p{font-size:18px;margin-top:16px}
-  section{padding:56px 0 8px}
-  section>.w>p:first-of-type{margin-top:10px}
   .sub{margin:36px 0 14px}
   .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px}
   .fig{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
@@ -82,7 +72,6 @@
   .step{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
   .step .ing{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:15px}
   .step .ing span{display:inline-flex;align-items:center;gap:5px}
-  footer{padding:60px 0 40px;color:var(--mute);font-size:14px}
-  @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:18px}.hero img{order:-1;max-width:460px;margin:auto}
-   .li{grid-template-columns:64px 1fr;gap:8px 14px}.li>:nth-child(n+3){grid-column:1/-1}section{padding-top:42px}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+  @media(max-width:760px){
+   .li{grid-template-columns:64px 1fr;gap:8px 14px}.li>:nth-child(n+3){grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 }

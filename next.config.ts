@@ -1,9 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The guide used to be a page of its own.
+  // Old addresses of what are now wiki tabs (components/wiki/sections).
   async redirects() {
-    return [{ source: "/guide", destination: "/wiki/guide", permanent: true }];
+    return [
+      { source: "/guide", destination: "/wiki/kuhnia", permanent: false },
+      { source: "/wiki/guide", destination: "/wiki/kuhnia", permanent: false },
+      { source: encodeURI("/wiki/головна/brewery"), destination: "/wiki/brovarnia", permanent: false },
+      { source: encodeURI("/wiki/головна/рецепти"), destination: "/wiki/krafty", permanent: false },
+    ];
   },
   experimental: {
     // (site)/layout.tsx is this app's only root layout (it renders its own
