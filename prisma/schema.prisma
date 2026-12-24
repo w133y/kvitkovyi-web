@@ -615,6 +615,16 @@ model WikiCategory {
   articles WikiArticle[]
 }
 
+// An admin's version of a built-in section (lib/wiki-sections.ts).
+model WikiSectionEdit {
+  slug      String   @id
+  title     String
+  heading   String
+  hint      String
+  html      String // already cleaned by lib/wiki-html.ts
+  updatedAt DateTime @updatedAt
+}
+
 model WikiArticle {
   id         String @id @default(cuid())
   title      String

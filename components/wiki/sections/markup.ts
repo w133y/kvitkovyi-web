@@ -1,5 +1,6 @@
 // The built-in wiki pages: one per sidebar tab at /wiki/<slug>. init.js fills
-// in the lists. Articles written in /admin live next to them.
+// in the lists. Admins can edit a section in /admin (lib/wiki-sections.ts),
+// so read them through getWikiSections. Articles written in /admin live next to them.
 export const WIKI_SECTIONS: {
   slug: string;
   group: string;

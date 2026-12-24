@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getWikiCategories } from "@/lib/actions/wiki";
 import WikiSidebar from "@/components/wiki/WikiSidebar";
 import WikiSection from "@/components/wiki/sections/WikiSection";
-import { WIKI_GROUPS, WIKI_SECTIONS } from "@/components/wiki/sections/markup";
+import { WIKI_GROUPS } from "@/components/wiki/sections/markup";
+import { getWikiSections } from "@/lib/wiki-sections";
 
 // A built-in section, /wiki/<slug>. The param is named categorySlug only
 // because Next wants one name per level (see [articleSlug] below it).
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ categorySlug: string }> };
 
 async function getSection({ params }: Props) {
   const { categorySlug } = await params;
-  return WIKI_SECTIONS.find((s) => s.slug === categorySlug);
+  return (await getWikiSections()).find((s) => s.slug === categorySlug);
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

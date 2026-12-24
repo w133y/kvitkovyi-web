@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createWikiUploadTarget, type UploadTarget } from "@/lib/r2";
 import { logError } from "@/lib/admin-log";
+import { cleanWikiHtml, hasAllLists } from "@/lib/wiki-html";
+import { WIKI_SECTIONS } from "@/components/wiki/sections/markup";
 import { revalidatePath } from "next/cache";
 import type { WikiCategory, WikiArticle } from "@prisma/client";
 
@@ -184,6 +186,38 @@ export async function deleteWikiArticle(id: string): Promise<WikiActionResult> {
   await prisma.wikiArticle.delete({ where: { id } });
   revalidatePath("/admin");
   revalidatePath("/wiki");
+  return { ok: true };
+}
+
+// --- Admin: built-in sections ---
+
+export async function updateWikiSection(
+  slug: string,
+  input: { title: string; heading: string; hint: string; html: string }
+): Promise<WikiActionResult> {
+  await requireAdmin();
+  const original = WIKI_SECTIONS.find((s) => s.slug === slug);
+  if (!original) return { error: "Розділ не знайдено" };
+  const [title, heading, hint] = [input.title.trim(), input.heading.trim(), input.hint.trim()];
+  if (!title || !heading || !hint) return { error: "Назва, заголовок і підказка не можуть бути порожні" };
+  if (title.length > 24 || heading.length > 80 || hint.length > 60) return { error: "Назва, заголовок або підказка задовгі" };
+  if (input.html.length > 300_000) return { error: "Розділ завеликий" };
+  const html = cleanWikiHtml(input.html);
+  if (!hasAllLists(html, original.html)) {
+    return { error: "Видалено блок із пунктиром, який сайт заповнює сам. Натисніть «Скасувати дію», щоб повернути його" };
+  }
+  const data = { title, heading, hint, html };
+  await prisma.wikiSectionEdit.upsert({ where: { slug }, update: data, create: { slug, ...data } });
+  revalidatePath("/admin");
+  revalidatePath("/wiki", "layout");
+  return { ok: true };
+}
+
+export async function resetWikiSection(slug: string): Promise<WikiActionResult> {
+  await requireAdmin();
+  await prisma.wikiSectionEdit.deleteMany({ where: { slug } });
+  revalidatePath("/admin");
+  revalidatePath("/wiki", "layout");
   return { ok: true };
 }
 

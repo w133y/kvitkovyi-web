@@ -6,6 +6,7 @@ import { listPrivileges } from "@/lib/actions/donate-privileges";
 import { getGallerySettings, listGalleryPhotosForAdmin } from "@/lib/actions/gallery";
 import { getAdminLogs, getErrorLoggingEnabled } from "@/lib/actions/admin-log";
 import { listWikiCategoriesForAdmin } from "@/lib/actions/wiki";
+import { getWikiSections } from "@/lib/wiki-sections";
 import { listCosmeticDrafts, listPublishedCosmetics } from "@/lib/actions/cosmetics-admin";
 import AchievementsAdmin from "@/components/admin/AchievementsAdmin";
 import DonatePrivilegesAdmin from "@/components/admin/DonatePrivilegesAdmin";
@@ -65,6 +66,7 @@ export default async function AdminPage() {
     playerBios,
     season,
     heroImage,
+    wikiSections,
   ] = await Promise.all([
     playersTab ? listAchievements() : [],
     playersTab ? listPrivileges() : [],
@@ -81,6 +83,7 @@ export default async function AdminPage() {
     playersTab ? listPlayerBios() : [],
     seasonAndServer ? getSeasonAdminData() : null,
     getHeroImage(),
+    getWikiSections(),
   ]);
 
   const section = (title: string, content: React.ReactNode) => (
@@ -139,7 +142,7 @@ export default async function AdminPage() {
                   </>
                 )}
                 {section("Мітки на мапі", <MapMarkersAdmin initialCounts={markerCounts} />)}
-                {section("Вікі", <AdminWiki initialCategories={wikiCategories} />)}
+                {section("Вікі", <AdminWiki initialCategories={wikiCategories} sections={wikiSections} />)}
                 {section("Косметика", <CosmeticsAdmin initialDrafts={cosmeticDrafts} initialPublished={publishedCosmetics} />)}
               </>
             ),

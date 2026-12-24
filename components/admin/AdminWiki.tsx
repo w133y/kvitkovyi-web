@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import type { WikiArticle } from "@prisma/client";
 import type { WikiCategoryWithArticles } from "@/lib/actions/wiki";
 import { createWikiCategory, updateWikiCategory, deleteWikiCategory, deleteWikiArticle } from "@/lib/actions/wiki";
+import type { WikiSectionData } from "@/lib/wiki-sections";
 import WikiArticleForm from "./WikiArticleForm";
+import WikiSectionForm from "./WikiSectionForm";
 
 function CategoryRow({ category, onSaved }: { category: WikiCategoryWithArticles; onSaved: () => void }) {
   const [title, setTitle] = useState(category.title);
@@ -138,11 +140,18 @@ function ArticleRow({
   );
 }
 
-type Tab = "manage" | "editor";
+type Tab = "sections" | "manage" | "editor";
 
-export default function AdminWiki({ initialCategories }: { initialCategories: WikiCategoryWithArticles[] }) {
+export default function AdminWiki({
+  initialCategories,
+  sections,
+}: {
+  initialCategories: WikiCategoryWithArticles[];
+  sections: WikiSectionData[];
+}) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("manage");
+  const [tab, setTab] = useState<Tab>("sections");
+  const [section, setSection] = useState<WikiSectionData | null>(null);
   const [editing, setEditing] = useState<WikiArticle | "new" | null>(null);
 
   function refresh() {
@@ -162,6 +171,9 @@ export default function AdminWiki({ initialCategories }: { initialCategories: Wi
   return (
     <div>
       <div className="wiki-admin-tabs">
+        <button type="button" className={tab === "sections" ? "active" : ""} onClick={() => setTab("sections")}>
+          Розділи квітки
+        </button>
         <button type="button" className={tab === "manage" ? "active" : ""} onClick={() => setTab("manage")}>
           Категорії та статті
         </button>
@@ -170,7 +182,34 @@ export default function AdminWiki({ initialCategories }: { initialCategories: Wi
         </button>
       </div>
 
-      {tab === "editor" ? (
+      {tab === "sections" && section ? (
+        <WikiSectionForm
+          key={section.slug}
+          section={section}
+          onDone={() => {
+            setSection(null);
+            router.refresh();
+          }}
+          onCancel={() => setSection(null)}
+        />
+      ) : tab === "sections" ? (
+        <div className="admin-achievements-list">
+          {sections.map((s) => (
+            <div key={s.slug} className="admin-player-row" style={{ cursor: "default" }}>
+              <div>
+                <b>{s.title}</b>
+                <span style={{ marginLeft: 8 }}>{s.group}</span>
+                {s.edited && <span className="admin-gallery-pending" style={{ marginLeft: 8 }}>Змінено</span>}
+              </div>
+              <div className="admin-form-actions">
+                <button type="button" onClick={() => setSection(s)}>
+                  Редагувати
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : tab === "editor" ? (
         <WikiArticleForm
           article={editing === "new" || editing === null ? undefined : editing}
           categories={categories}

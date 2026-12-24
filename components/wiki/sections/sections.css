@@ -8,8 +8,9 @@
   *{box-sizing:border-box}
   h3{line-height:1.15;margin:0;text-wrap:balance;font-weight:750}
   h3{font-size:19px}
-  .hero{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:1500/1150;margin:0 auto 24px}
+  .hero{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:1500/1150;object-fit:contain;margin:0 auto 24px}
   p{margin:0 0 12px;max-width:66ch}
+  p>img,li>img{max-width:100%;height:auto;border-radius:10px}
   code{font:600 .92em ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
   .sub{margin:36px 0 14px}
   .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px}
@@ -84,4 +85,13 @@
   .step .ing span{display:inline-flex;align-items:center;gap:5px}
   @media(max-width:760px){
    .li{grid-template-columns:64px 1fr;gap:8px 14px}.li>:nth-child(n+3){grid-column:1/-1}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+}
+/* The editor in /admin (WikiSectionForm). Locked blocks are filled by init.js. */
+.wiki-section.wiki-section-edit {
+  outline:none;min-height:240px;
+  img{cursor:pointer}
+  img:hover{outline:2px dashed var(--acc);outline-offset:2px}
+  [contenteditable=false]{-webkit-user-modify:read-only;user-select:none;outline:2px dashed var(--line);outline-offset:4px}
+  [contenteditable=false]:empty{min-height:44px}
+  [contenteditable=false]:empty::before{content:"Тут сайт сам показує список";color:var(--mute);font-size:14px}
 }
