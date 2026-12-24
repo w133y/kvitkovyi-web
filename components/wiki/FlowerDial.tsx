@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import Link from "next/link";
 import type { Layer } from "./flower-pixels";
+import { useRoulette } from "./use-roulette";
 
 export type Petal = { href: string; title: string; icon: number; hint: string; layers: Layer[] };
 
@@ -20,6 +21,7 @@ function Icon({ n, x, y, size }: { n: number; x: number; y: number; size: number
 
 // Works like an iPod click wheel: circle over the petals to choose, a
 // Minecraft item tooltip names the choice, the middle opens it. Clicking the chosen petal opens it too.
+// Left alone, it plays roulette (use-roulette.ts).
 export default function FlowerDial({
   petals,
   core,
@@ -42,6 +44,19 @@ export default function FlowerDial({
   const turn = (2 * Math.PI) / petals.length;
   const mid = grid / 2;
   const current = petals[selected];
+  // One full turn of the petal about its own middle. Not a CSS animation on
+  // .selected: the choice moves on long before the turn is over.
+  function twirl(i: number) {
+    const x = Math.sin(i * turn) * 34;
+    const y = -Math.cos(i * turn) * 34;
+    const at = (degrees: number) => ({ transform: `translate(${x}px, ${y}px) rotate(${degrees}deg) translate(${-x}px, ${-y}px)` });
+    links.current[i]?.querySelector(".wf-art")?.animate([at(0), at(360)], { duration: 650, easing: "ease-out" });
+  }
+
+  const { spinning, input } = useRoulette(petals.length, selected, (i) => {
+    setSelected(i);
+    twirl(i);
+  });
 
   function select(i: number) {
     if (i === selected) return false;
@@ -50,6 +65,7 @@ export default function FlowerDial({
   }
 
   function onPointerMove(e: PointerEvent<SVGSVGElement>) {
+    if (!input.current.moved) return;
     const box = e.currentTarget.getBoundingClientRect();
     const dx = e.clientX - box.left - box.width / 2;
     const dy = e.clientY - box.top - box.height / 2;
@@ -72,15 +88,17 @@ export default function FlowerDial({
   return (
     <>
       <div className="wf-tip" role="status">
-        <strong>{current.title}</strong>
-        <span>{current.hint}</span>
+        {/* Passing names would only flicker by. */}
+        <strong>{spinning ? "Що ж випаде?" : current.title}</strong>
+        <span>{spinning ? "Квітка обирає розділ" : current.hint}</span>
         <em>Крутіть пелюстки, відкрийте серединкою</em>
       </div>
       <svg
-        className="wf-dial"
+        className={spinning ? "wf-dial spinning" : "wf-dial"}
         viewBox={`0 0 ${grid} ${grid}`}
         onPointerDown={(e) => {
-          dragged.current = false;
+          // The tap that stops the roulette opens nothing: what it hit was a matter of luck.
+          dragged.current = input.current.stoppedSpin;
           // A touch has no hover to show the name first, so the first tap only picks.
           const i = links.current.findIndex((a) => a?.contains(e.target as Node));
           if (i >= 0 && select(i) && e.pointerType !== "mouse") dragged.current = true;
@@ -130,7 +148,7 @@ export default function FlowerDial({
           );
         })}
         {/* key: a new choice restarts the pollen burst. */}
-        <g key={current.href} className="wf-pollen" aria-hidden="true">
+        <g key={spinning ? "spin" : current.href} className="wf-pollen" aria-hidden="true">
           {Array.from({ length: 9 }, (_, i) => {
             const a = selected * turn + (i - 4) * 0.42;
             return (

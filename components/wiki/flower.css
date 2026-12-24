@@ -86,6 +86,8 @@
     width: var(--size);
     height: var(--size);
     margin: 0 auto;
+    /* A twirling petal sticks out. */
+    overflow: visible;
     shape-rendering: crispEdges;
     user-select: none;
     -webkit-user-select: none;
@@ -142,6 +144,15 @@
 
 .wf-play {
     animation: wf-nudge 0.9s steps(2) infinite alternate;
+}
+
+.wf-dial.spinning .wf-icon {
+    animation: none;
+}
+
+.wf-dial.spinning .wf-pollen,
+.wf-dial.spinning .wf-play {
+    visibility: hidden;
 }
 
 .wf-petal:focus-visible .wf-art {
