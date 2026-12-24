@@ -186,8 +186,8 @@ export const WIKI_SECTIONS: {
     icon: 261,
     hint: "Музика, картинки, гурти, жести",
     html: `<dl class="cmd">
-<div><dt><code>/imageframe create назва посилання ширина висота</code></dt><dd>Картинка з інтернету на картах. Візьміть порожні карти: по одній на кожну рамку, тобто для 3×2 потрібно 6. До 10 картинок на гравця.</dd></div>
-<div><dt><code>/cd create remote "посилання" "назва"</code></dt><dd>Записує на платівку в руці трек із YouTube або SoundCloud до 20 хвилин. Звучить на 64 блоки. Потрібен мод Simple Voice Chat.</dd></div>
+<div><dt><code>/imageframe create назва посилання ширина висота</code></dt><dd>Лише для <b>Мецената</b>. Картинка з інтернету на картах. Візьміть порожні карти: по одній на кожну рамку, тобто для 3×2 потрібно 6. До 10 картинок на гравця.</dd></div>
+<div><dt><code>/cd create remote "посилання" "назва"</code></dt><dd>Лише для <b>Мецената</b>. Записує на платівку в руці трек із YouTube або SoundCloud до 20 хвилин. Звучить на 64 блоки. Потрібен мод Simple Voice Chat.</dd></div>
 <div><dt><code>/vn</code> <code>/vn to нік</code> <code>/vn reply</code></dt><dd>Голосове повідомлення в чат або особисто, до 60 секунд. Теж через Simple Voice Chat.</dd></div>
 <div><dt><code>/sit</code> <code>/lay</code> <code>/crawl</code> <code>/spin</code> <code>/bellyflop</code></dt><dd>Сісти, лягти, повзти, крутитися або впасти на живіт. На сходи, плити й килими сідають через ПКМ порожньою рукою, на іншого гравця теж.</dd></div>
 <div><dt><code>/size 0.5</code> … <code>/size 1.3</code></dt><dd>Змінює зріст персонажа. Раз на тиждень.</dd></div>
