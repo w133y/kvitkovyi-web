@@ -719,7 +719,9 @@ model SiteSettings {
   // in the Discord welcome DM.
   serverIp String @default("mc.kvitkovyi.pp.ua")
   // Game version shown next to it ("з версії …" / "на версії …").
-  serverVersion String @default("26.2")
+  serverVersion String @default("26.3")
+  // Home page picture: its key in the upload store, null = the built-in one.
+  heroImageKey String?
   // Discord ids granted site admin from the Discord admin panel
   // (lib/site-admins.ts) before they ever signed in to the site — promoted
   // on their first login (lib/auth.ts linkAccount), then removed from here.

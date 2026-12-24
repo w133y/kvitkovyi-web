@@ -2,16 +2,16 @@ import { preload } from "react-dom";
 import type { Metadata } from "next";
 import Image from "next/image";
 import CopyIpButton from "@/components/join/CopyIpButton";
-import { getServerInfo } from "@/lib/page-access";
+import { getHeroImage, getServerInfo } from "@/lib/page-access";
 
 export const metadata: Metadata = {
   title: "Приєднатися - Квітковий",
 };
 
 export default async function JoinPage() {
-  // The hero's background (header.webp) is the LCP image but only set in CSS,
+  // The hero's background is the LCP image but only set in CSS,
   // so the browser would find it after the stylesheet — start it right away.
-  preload("/img/header.webp", { as: "image", fetchPriority: "high" });
+  preload(await getHeroImage(), { as: "image", fetchPriority: "high" });
   const { ip: serverIp, version: serverVersion } = await getServerInfo();
   return (
     <>

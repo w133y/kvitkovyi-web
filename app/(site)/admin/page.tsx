@@ -15,13 +15,14 @@ import AdminWiki from "@/components/admin/AdminWiki";
 import AdminLog from "@/components/admin/AdminLog";
 import CosmeticsAdmin from "@/components/admin/CosmeticsAdmin";
 import SitePagesAdmin from "@/components/admin/SitePagesAdmin";
+import HeroImageAdmin from "@/components/admin/HeroImageAdmin";
 import ServerIpAdmin from "@/components/admin/ServerIpAdmin";
 import MapMarkersAdmin from "@/components/admin/MapMarkersAdmin";
 import PlayerBiosAdmin from "@/components/admin/PlayerBiosAdmin";
 import AccountDeletionAdmin from "@/components/admin/AccountDeletionAdmin";
 import { listPlayerBios } from "@/lib/actions/profile";
 import { countMapMarkers } from "@/lib/actions/map-markers";
-import { getServerInfo } from "@/lib/page-access";
+import { getHeroImage, getServerInfo } from "@/lib/page-access";
 import { listDisabledPages } from "@/lib/actions/site-pages";
 import { getSeasonAdminData } from "@/lib/actions/seasons";
 import SeasonAdmin from "@/components/admin/SeasonAdmin";
@@ -63,6 +64,7 @@ export default async function AdminPage() {
     markerCounts,
     playerBios,
     season,
+    heroImage,
   ] = await Promise.all([
     playersTab ? listAchievements() : [],
     playersTab ? listPrivileges() : [],
@@ -78,6 +80,7 @@ export default async function AdminPage() {
     countMapMarkers(),
     playersTab ? listPlayerBios() : [],
     seasonAndServer ? getSeasonAdminData() : null,
+    getHeroImage(),
   ]);
 
   const section = (title: string, content: React.ReactNode) => (
@@ -105,6 +108,7 @@ export default async function AdminPage() {
               <>
                 {section("Сезон", <SeasonAdmin data={season} />)}
                 {section("Сервер", <ServerIpAdmin initialIp={serverInfo.ip} initialVersion={serverInfo.version} />)}
+                {section("Фото на головній", <HeroImageAdmin initialUrl={heroImage} />)}
                 {section("Вкладки сайту", <SitePagesAdmin initialDisabled={disabledPages} />)}
               </>
             ),

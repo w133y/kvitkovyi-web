@@ -39,7 +39,7 @@ export default function ServerIpAdmin({ initialIp, initialVersion }: { initialIp
       </label>
       <label className="admin-field">
         Версія
-        <input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="26.2" />
+        <input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="26.3" />
       </label>
       {error && <p className="profile-bio-error">{error}</p>}
       {done && <p className="admin-luckperms-success">Збережено.</p>}

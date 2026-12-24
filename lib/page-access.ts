@@ -8,7 +8,8 @@ import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { DEFAULT_SERVER_IP, DEFAULT_SERVER_VERSION, type SitePageKey } from "@/lib/site-pages";
+import { getPublicUrl } from "@/lib/r2";
+import { DEFAULT_HERO_IMAGE, DEFAULT_SERVER_IP, DEFAULT_SERVER_VERSION, type SitePageKey } from "@/lib/site-pages";
 
 export const SITE_SETTINGS_TAG = "site-settings";
 
@@ -23,7 +24,7 @@ const getSiteSettings = cache(
     () =>
       prisma.siteSettings.findUnique({
         where: { id: "default" },
-        select: { disabledPages: true, serverIp: true, serverVersion: true },
+        select: { disabledPages: true, serverIp: true, serverVersion: true, heroImageKey: true },
       }),
     ["site-settings"],
     { tags: [SITE_SETTINGS_TAG], revalidate: 3600 }
@@ -39,6 +40,12 @@ export const getDisabledPages = cache(async (): Promise<SitePageKey[]> => {
 export async function getServerInfo(): Promise<{ ip: string; version: string }> {
   const row = await getSiteSettings();
   return { ip: row?.serverIp ?? DEFAULT_SERVER_IP, version: row?.serverVersion ?? DEFAULT_SERVER_VERSION };
+}
+
+// The picture behind the logo in the full-size header.
+export async function getHeroImage(): Promise<string> {
+  const key = (await getSiteSettings())?.heroImageKey;
+  return key ? getPublicUrl(key) : DEFAULT_HERO_IMAGE;
 }
 
 // Sections the current visitor can't use — always empty for admins.

@@ -100,6 +100,10 @@ export async function createWikiUploadTarget(contentType: string): Promise<Uploa
   return createUploadTarget("wiki", contentType);
 }
 
+export async function createHeroUploadTarget(contentType: string): Promise<UploadTarget> {
+  return createUploadTarget("hero", contentType);
+}
+
 // Cosmetics admin upload: a single model's texture, or a whole pack zip —
 // both go straight from the browser to R2 (same 4.5MB serverless-body-cap
 // reasoning as above; a multi-MB pack zip would never fit through a Server

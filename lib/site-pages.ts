@@ -19,8 +19,10 @@ export const DEFAULT_SERVER_IP = "mc.kvitkovyi.pp.ua";
 export const SERVER_ADDRESS_RE =
   /^(?=.{1,253}(?::\d{1,5})?$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::\d{1,5})?$/i;
 
-export const DEFAULT_SERVER_VERSION = "26.2";
-// "26.2", "1.21+", "1.20.4 – 1.21" — digits, dots, +, dashes and spaces only.
+export const DEFAULT_HERO_IMAGE = "/img/header.webp";
+
+export const DEFAULT_SERVER_VERSION = "26.3";
+// "26.3", "1.21+", "1.20.4 – 1.21" — digits, dots, +, dashes and spaces only.
 export const SERVER_VERSION_RE = /^[0-9][0-9.+\-– ]{0,19}$/;
 
 export function isSitePageKey(key: string): key is SitePageKey {

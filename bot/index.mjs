@@ -40,7 +40,7 @@ const welcomeText = ({ ip, version }) => `**Ласкаво просимо на �
 async function serverInfo() {
   // Same defaults as lib/site-pages.ts when /admin never saved settings.
   const { rows } = await db.query(`SELECT "serverIp" AS ip, "serverVersion" AS version FROM "SiteSettings" WHERE id = 'default'`);
-  return rows[0] ?? { ip: "mc.kvitkovyi.pp.ua", version: "26.2" };
+  return rows[0] ?? { ip: "mc.kvitkovyi.pp.ua", version: "26.3" };
 }
 
 async function welcome(member) {
