@@ -9,11 +9,13 @@
 // - Keeps the site's guild commands registered (ensureCommands).
 // - Puts За / Проти buttons under every new post of the suggestions forum
 //   (votes are counted by the site, lib/suggestions.ts).
+// - Runs the site's scheduled donation jobs (schedule.mjs).
 // Shares the site's Postgres: WelcomeDm (nobody is DMed twice, even after a
 // rejoin) and SiteSettings (server IP/version, edited on /admin).
 
 import { Client, Events, GatewayIntentBits, Routes } from "discord.js";
 import pg from "pg";
+import { startSchedule } from "./schedule.mjs";
 
 const { DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, DATABASE_URL, CRON_SECRET } = process.env;
 const SITE_URL = process.env.SITE_URL ?? "https://kvitkovyi.com";
@@ -175,4 +177,6 @@ client.once(Events.ClientReady, async (c) => {
   }
 });
 
+// Before the login: donations must not wait for Discord.
+startSchedule(SITE_INTERNAL_URL, CRON_SECRET);
 await client.login(DISCORD_BOT_TOKEN);

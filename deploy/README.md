@@ -17,7 +17,9 @@ RustFS for uploads), checked out at `/root/kvitkovyi/kvitkovyi-web`.
   The app's "Interactions Endpoint URL" in the Discord Developer Portal must
   stay empty, or Discord sends them there instead.
   Log: `docker compose logs -f bot`.
-- **Cron**: `deploy/kvitkovyi.cron` → `/etc/cron.d/kvitkovyi`.
+- **Scheduled jobs**: donations (every 5 minutes) and the daily reminders are
+  called by the `bot` service (`bot/schedule.mjs`). Only the hourly role sync
+  needs the machine's cron: `deploy/kvitkovyi.cron` → `/etc/cron.d/kvitkovyi`.
 - **Database backups**: `deploy/backup.sh`, run every 2 days by
   `kvitkovyi-backup.timer` into `/root/backups/kvitkovyi-<date>.dump`
   (restore with `pg_restore`). Older than a week are removed, only after a new

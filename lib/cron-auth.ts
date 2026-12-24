@@ -1,4 +1,5 @@
-// Shared guard for app/api/cron/* routes: callers (deploy/kvitkovyi.cron) send
+// Shared guard for app/api/cron/* routes: callers (bot/schedule.mjs,
+// deploy/kvitkovyi.cron) send
 // "Authorization: Bearer <CRON_SECRET>". Without it anyone could trigger these
 // and run up Discord API calls.
 export function isAuthorizedCron(request: Request): boolean {

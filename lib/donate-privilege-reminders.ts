@@ -5,7 +5,7 @@
 // lib/actions/donate-order.ts): nobody visiting the site is what triggers a
 // reminder someone needs to see *before* their privilege lapses. Driven by
 // app/api/cron/donate-reminders/route.ts on a daily schedule
-// (see deploy/kvitkovyi.cron).
+// (see bot/schedule.mjs).
 
 import { prisma } from "@/lib/prisma";
 import { sweepExpiredDonatePrivileges } from "@/lib/donate-privilege-grants";
