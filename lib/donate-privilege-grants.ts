@@ -58,6 +58,7 @@ async function grantDonatePrivilegeInGame(params: {
   tier: DonateTier;
   iconSymbol: string | null;
   iconColorHex: string | null;
+  expiresAt: Date;
 }): Promise<boolean> {
   if (!NICKNAME_RE.test(params.nickname)) {
     await logError("donate-privilege-grants: refused grant, invalid nickname", params.nickname);
@@ -66,7 +67,15 @@ async function grantDonatePrivilegeInGame(params: {
 
   let granted = true;
   try {
-    await sendServerCommand(`lp user ${params.nickname} parent add ${TIER_LP_GROUP[params.tier]}`);
+    // The end date goes to LuckPerms too (as a unix time, so a retry doesn't
+    // extend it): players see the term, and it ends even if the site is down.
+    // With a renewal, the later of the dates.
+    const { expiresAt } = (await findActivePrivilege(params.nickname, params.tier)) ?? params;
+    const until = Math.ceil(expiresAt.getTime() / 1000);
+    const group = TIER_LP_GROUP[params.tier];
+    await sendServerCommand(`lp user ${params.nickname} parent remove ${group}`);
+    await sendServerCommand(`lp user ${params.nickname} parent removetemp ${group}`);
+    await sendServerCommand(`lp user ${params.nickname} parent addtemp ${group} ${until}`);
 
     // Same fallback as the site's own badge when no icon was picked.
     const symbol = (params.tier === "MECENAT" && gameSymbol(params.iconSymbol)) || gameSymbol(FLORIST_SYMBOL);
@@ -78,7 +87,7 @@ async function grantDonatePrivilegeInGame(params: {
       // Leading space (not trailing) — a suffix sits right after the
       // nickname, same side as the icon on the site's own badge.
       const suffix = ` <${safeHexColor(colorHex)}>${symbol}`;
-      await sendServerCommand(`lp user ${params.nickname} meta setsuffix ${SUFFIX_PRIORITY} "${suffix}"`);
+      await sendServerCommand(`lp user ${params.nickname} meta settempsuffix ${SUFFIX_PRIORITY} "${suffix}" ${until}`);
       // Belt-and-suspenders: an earlier build of this feature used a prefix
       // instead — clear any leftover one at this priority so a badge granted
       // back then doesn't linger forever alongside the new suffix.
@@ -150,7 +159,9 @@ export async function revokeDonatePrivilegeInGame(params: {
   }
 
   try {
+    // Both kinds: grants made before the end date was added have none.
     await sendServerCommand(`lp user ${params.nickname} parent remove ${TIER_LP_GROUP[params.tier]}`);
+    await sendServerCommand(`lp user ${params.nickname} parent removetemp ${TIER_LP_GROUP[params.tier]}`);
   } catch (err) {
     await logError("donate-privilege-grants: group revoke failed", err);
     return false;
@@ -175,6 +186,7 @@ export async function revokeDonatePrivilegeInGame(params: {
 
   try {
     await sendServerCommand(`lp user ${params.nickname} meta removesuffix ${SUFFIX_PRIORITY}`);
+    await sendServerCommand(`lp user ${params.nickname} meta removetempsuffix ${SUFFIX_PRIORITY}`);
   } catch (err) {
     await logError("donate-privilege-grants: suffix removal failed", err);
   }
