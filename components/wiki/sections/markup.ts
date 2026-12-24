@@ -111,7 +111,7 @@ export const WIKI_SECTIONS: { slug: string; group: string; title: string; headin
     heading: "Квітки й магазин",
     html: `<p>Квітки (✿) є валютою сервера. За них купують меблі, капелюхи, рюкзаки й кульки.</p>
 <div class="row">
-<article class="fig"><div><h3>Як заробити</h3><ul><li><b>Голосуйте за сервер:</b> 1 квітка за кожен голос. Список сайтів відкриває <code>/vote</code>.</li><li><b>Грайте:</b> 1 квітка за кожні 60 хвилин активної гри, до 3 на день. Час в AFK не рахується.</li></ul></div></article>
+<article class="fig"><div><h3>Як заробити</h3><ul><li><b>Голосуйте за сервер:</b> 1 квітка за кожен голос на <a href="https://allmc.in.ua/mc-kvitkovyi-pp-ua" target="_blank" rel="noopener" style="color:var(--acc)">AllMC</a> і <a href="https://monicore.com.ua/server/34/%D0%BA%D0%B2%D1%96%D1%82%D0%BA%D0%BE%D0%B2%D0%B8%D0%B9" target="_blank" rel="noopener" style="color:var(--acc)">MoniCore</a>. Вкажіть там свій нік із гри. Посилання є і в <code>/vote</code>.</li><li><b>Грайте:</b> 1 квітка за кожні 60 хвилин активної гри, до 3 на день. Час в AFK не рахується.</li></ul></div></article>
 <article class="fig"><div><h3>Як витратити</h3><ol><li>Відкрийте <a href="/shop/cosmetics" style="color:var(--acc)">магазин</a> або напишіть у грі <code>/kvshop</code>.</li><li>Увійдіть через Discord. Він має бути прив'язаний до вашого ніка на сервері.</li><li>Додайте речі в кошик і оформіть покупку.</li></ol></div></article>
 <article class="fig"><div><h3>Де шукати покупку</h3><ul><li><b>Меблі</b> з'являться в інвентарі. Якщо вас немає в грі, отримаєте їх після входу.</li><li><b>Капелюхи, рюкзаки й кульки</b> вдягають через <code>/cosmetics</code>.</li></ul></div></article>
 </div>
