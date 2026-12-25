@@ -756,12 +756,16 @@ export async function getFlowerBalance(nickname: string): Promise<number | null>
         [nickname]
       )
     );
-    if (rows.length === 0) return null;
+    // No row yet: the player has not earned anything.
+    if (rows.length === 0) return 0;
     if (rows.length === 1) return Number(rows[0].amount);
     // Some nicknames have a second row under an old UUID. The game uses the
-    // one the player joins with now, which is the one play_time keeps.
+    // one the player joins with now: the last seen in play_time.
     const [players] = await withRetry(() =>
-      getPool().query<mysql.RowDataPacket[]>("SELECT uuid FROM play_time WHERE nickname = ? LIMIT 1", [nickname])
+      getPool().query<mysql.RowDataPacket[]>(
+        "SELECT uuid FROM play_time WHERE nickname = ? ORDER BY last_seen DESC LIMIT 1",
+        [nickname]
+      )
     );
     const plain = (uuid: unknown) => String(uuid).replace(/-/g, "").toLowerCase();
     const current = players.length > 0 ? plain(players[0].uuid) : null;
