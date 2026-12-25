@@ -759,18 +759,28 @@ export async function getFlowerBalance(nickname: string): Promise<number | null>
     // No row yet: the player has not earned anything.
     if (rows.length === 0) return 0;
     if (rows.length === 1) return Number(rows[0].amount);
-    // Some nicknames have a second row under an old UUID. The game uses the
-    // one the player joins with now: the last seen in play_time.
-    const [players] = await withRetry(() =>
+    // Some nicknames have a second row under an old UUID; the game uses the
+    // one the player joins with now. play_time can stay on the old UUID, so
+    // the latest of its last_seen and Plan's sessions decides. Plan saves a
+    // session when it ends, hence `registered` for a UUID on its first one.
+    // Two queries, not a UNION: the tables have different collations.
+    const [played] = await withRetry(() =>
+      getPool().query<mysql.RowDataPacket[]>("SELECT uuid, last_seen AS at FROM play_time WHERE nickname = ?", [nickname])
+    );
+    const [sessions] = await withRetry(() =>
       getPool().query<mysql.RowDataPacket[]>(
-        "SELECT uuid FROM play_time WHERE nickname = ? ORDER BY last_seen DESC LIMIT 1",
-        [nickname]
+        `SELECT u.uuid, GREATEST(u.registered, COALESCE(MAX(s.session_end), 0)) AS at
+         FROM plan_users u LEFT JOIN plan_sessions s ON s.user_id = u.id
+         WHERE u.uuid IN (?)
+         GROUP BY u.uuid, u.registered`,
+        [rows.map((r) => r.uuid)]
       )
     );
-    const plain = (uuid: unknown) => String(uuid).replace(/-/g, "").toLowerCase();
-    const current = players.length > 0 ? plain(players[0].uuid) : null;
-    const row = rows.find((r) => plain(r.uuid) === current);
-    if (!row) throw new Error(`${rows.length} balances for ${nickname}, none under the current UUID`);
+    const seen = [...played, ...sessions];
+    const lastSeen = (uuid: unknown) =>
+      Math.max(0, ...seen.filter((s) => String(s.uuid).toLowerCase() === String(uuid).toLowerCase()).map((s) => Number(s.at)));
+    const row = rows.reduce((a, b) => (lastSeen(b.uuid) > lastSeen(a.uuid) ? b : a));
+    if (lastSeen(row.uuid) === 0) throw new Error(`${rows.length} balances for ${nickname}, none under a known UUID`);
     return Number(row.amount);
   } catch (err) {
     await logError("mc-db: getFlowerBalance failed", err);
