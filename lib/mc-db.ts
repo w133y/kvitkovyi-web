@@ -279,6 +279,8 @@ export type LeaderboardPageOptions = {
   // Only affects the totalMinutes / votes sorts: those columns then hold the
   // period's value and players with none in it are left out.
   period?: LeaderboardPeriod;
+  // A period never reaches back past this: the current season's start.
+  notBefore?: number;
 };
 
 type LeaderboardPageResult = { entries: FullLeaderboardEntry[]; total: number | null; error: boolean };
@@ -295,7 +297,7 @@ const pageCache = new Map<string, { data: LeaderboardPageResult; expiresAt: numb
 const PAGE_CACHE_TTL_MS = 10_000;
 
 function pageCacheKey(sortKey: LeaderboardSortKey, offset: number, limit: number, options: LeaderboardPageOptions) {
-  return `${sortKey}|${offset}|${limit}|${options.direction ?? "desc"}|${options.search ?? ""}|${options.withCount ?? true}|${options.period ?? ""}`;
+  return `${sortKey}|${offset}|${limit}|${options.direction ?? "desc"}|${options.search ?? ""}|${options.withCount ?? true}|${options.period ?? ""}|${options.notBefore ?? ""}`;
 }
 
 // Paginated + DB-sorted version of the full per-player stats query — the
@@ -340,7 +342,7 @@ async function getLeaderboardPageUncached(
     const fromParams: unknown[] = [];
     let periodJoin = "";
     if (period) {
-      const start = leaderboardPeriodStart(period);
+      const start = Math.max(leaderboardPeriodStart(period), options.notBefore ?? 0);
       periodJoin = `LEFT JOIN (
           SELECT u.uuid, SUM(LEAST(s.session_end, ?) - GREATEST(s.session_start, ?)) AS ms
           FROM plan_sessions s JOIN plan_users u ON u.id = s.user_id
@@ -839,6 +841,27 @@ export async function getAllPlayerStatsWithRaw(): Promise<PlayerStatsWithRaw[]> 
       })
     ),
   }));
+}
+
+// Zeroes what the site shows per season; the rows stay, since nicknames and
+// Discord links are looked up through them. All or nothing. Only while the
+// Minecraft server is off: its plugins write their own numbers back.
+export async function resetPlayerStats(): Promise<void> {
+  const conn = await getPool().getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query("UPDATE play_time SET playtime = 0, afk_playtime = 0");
+    await conn.query(
+      `UPDATE defstats_player_stats SET player_kills = 0, deaths = 0,
+         walk_one_cm = 0, sprint_one_cm = 0, swim_one_cm = 0, aviate_one_cm = 0`
+    );
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback().catch(() => {});
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 // Plan's session time since `sinceMs` (clipped to it), keyed by lower-case

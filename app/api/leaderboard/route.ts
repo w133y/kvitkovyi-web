@@ -1,6 +1,6 @@
 import { getLeaderboardPage, isLeaderboardSortKey, LEADERBOARD_PERIODS, type LeaderboardPeriod } from "@/lib/mc-db";
 import { getActiveSponsorNicknames, getSponsorDaysByNickname } from "@/lib/sponsorship";
-import { getSeasonLeaderboardPage } from "@/lib/seasons";
+import { getCurrentSeason, getSeasonLeaderboardPage } from "@/lib/seasons";
 
 // Backs the /leaderboard page's search box, sort list, direction toggle,
 // and "Завантажити ще" button — each page (20 initially, then 10 at a
@@ -41,10 +41,12 @@ export async function GET(request: Request) {
   const periodParam = searchParams.get("period");
   const period = LEADERBOARD_PERIODS.find((p): p is LeaderboardPeriod => p === periodParam);
 
+  const notBefore = period ? (await getCurrentSeason()).startedAt.getTime() : undefined;
+
   const [page, sponsorDays, activeSponsors] = await Promise.all([
     bySponsorship
       ? getLeaderboardPage("totalMinutes", 0, 5000, { search, direction: "desc", withCount: true })
-      : getLeaderboardPage(sortKey, offset, limit, { search, direction, withCount, period }),
+      : getLeaderboardPage(sortKey, offset, limit, { search, direction, withCount, period, notBefore }),
     getSponsorDaysByNickname(),
     bySponsorship ? getActiveSponsorNicknames() : null,
   ]);

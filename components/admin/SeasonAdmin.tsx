@@ -77,7 +77,9 @@ export default function SeasonAdmin({ data }: { data: SeasonAdminData }) {
         <>
           <p className="admin-season-warning">
             Зміна сезону зберігає статистику {data.number}-го сезону, видає картки та роль «Гравець {data.number}{" "}
-            сезону». Підтвердіть її в Discord <b>до</b> того, як обнулите статистику на сервері.
+            сезону» та <b>обнуляє</b> години, вбивства, смерті й відстані всіх гравців. Спершу <b>вимкніть
+            Minecraft-сервер</b>, потім підтвердьте зміну в Discord і лише після цього вмикайте сервер із новим світом:
+            старий світ поверне смерті й відстані.
           </p>
           <div className="admin-form-actions">
             <button

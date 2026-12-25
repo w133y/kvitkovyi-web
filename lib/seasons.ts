@@ -1,5 +1,5 @@
 // Seasons: when one ends, every player's stats are frozen into
-// SeasonPlayerStats (the server resets its own counters for the next one),
+// SeasonPlayerStats, the live counters are zeroed for the next one,
 // and the season's rewards go out — achievement cards by playtime and the
 // "Гравець N сезону" Discord role. Started from the Discord confirmation of
 // a season change (app/api/discord/interactions/route.ts).
@@ -7,10 +7,12 @@
 import type { SeasonPlayerStats, SeasonRewards } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/admin-log";
+import { isServerOffline } from "@/lib/kinetic";
 import { addGuildMemberRole, ensureGuildRole } from "@/lib/discord";
 import {
   getAllPlayerStatsWithRaw,
   getDiscordIdForPlayer,
+  resetPlayerStats,
   type FullLeaderboardEntry,
   type PublicPlayerProfile,
   type LeaderboardSortDirection,
@@ -108,15 +110,26 @@ export async function getProfileFromLastSeason(nickname: string): Promise<Public
 }
 
 // Ends the current season and starts the next: snapshot first, and only once
-// every player is saved does the season number change. Re-running after a
-// failure is safe — rows already saved are kept. Returns a summary for Discord.
+// every player is saved are the live stats zeroed and the season number
+// changed. Safe to run again after a failure at any step. Returns a summary for Discord.
 export async function startNextSeason(): Promise<string> {
+  if (!(await isServerOffline())) {
+    throw new Error("спершу повністю вимкніть Minecraft-сервер, інакше він поверне стару статистику");
+  }
   const current = await getCurrentSeason();
   const next = current.number + 1;
 
   const players = await getAllPlayerStatsWithRaw();
   if (players.length === 0) throw new Error("статистику з сервера не прочитано");
   const unique = [...new Map(players.map((p) => [p.uuid, p])).values()];
+  // Rows left by a failed attempt. If the live stats are behind them, that
+  // attempt got as far as zeroing, and the rows are the only copy: keep them.
+  // Otherwise they are just out of date.
+  const left = await prisma.seasonPlayerStats.aggregate({ where: { season: current.number }, _sum: { totalMinutes: true } });
+  const liveMinutes = unique.reduce((sum, p) => sum + p.totalMinutes, 0);
+  if (liveMinutes >= (left._sum.totalMinutes ?? 0)) {
+    await prisma.seasonPlayerStats.deleteMany({ where: { season: current.number } });
+  }
   await prisma.seasonPlayerStats.createMany({
     data: unique.map((p) => ({
       season: current.number,
@@ -137,6 +150,8 @@ export async function startNextSeason(): Promise<string> {
   });
   const saved = await prisma.seasonPlayerStats.count({ where: { season: current.number } });
   if (saved < unique.length) throw new Error(`збережено ${saved} з ${unique.length} гравців`);
+
+  await resetPlayerStats();
 
   const now = new Date();
   await prisma.$transaction([
@@ -166,7 +181,7 @@ export async function startNextSeason(): Promise<string> {
       return "ролі не видано — помилка в журналі на /admin";
     }
   );
-  return `✅ Почався **${next}-й сезон**. Статистику ${current.number}-го збережено (${saved} гравців); ${cards}; ${roles}.`;
+  return `✅ Почався **${next}-й сезон**. Статистику ${current.number}-го збережено (${saved} гравців), години, вбивства, смерті й відстані обнулено; ${cards}; ${roles}.`;
 }
 
 // Everyone who played more than minHours in `season`, most playtime first.

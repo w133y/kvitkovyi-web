@@ -157,7 +157,7 @@ export async function postSeasonChangeConfirm(params: {
     embeds: [
       {
         title: `Почати ${params.newSeason}-й сезон?`,
-        description: `**${params.adminName}** пропонує завершити ${params.newSeason - 1}-й сезон і почати **${params.newSeason}-й**. Сайт збереже статистику сезону, що закінчується, і видасть картки та ролі «Гравець ${params.newSeason - 1} сезону». Підтверджуйте **до** обнулення статистики на сервері.`,
+        description: `**${params.adminName}** пропонує завершити ${params.newSeason - 1}-й сезон і почати **${params.newSeason}-й**. Сайт збереже статистику сезону, що закінчується, і видасть картки та ролі «Гравець ${params.newSeason - 1} сезону». Години, вбивства, смерті й відстані всіх гравців буде **обнулено**. Перед підтвердженням **вимкніть Minecraft-сервер**.`,
         color: 0xffd139,
       },
     ],

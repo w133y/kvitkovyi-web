@@ -40,6 +40,18 @@ export async function sendServerCommand(command: string): Promise<void> {
   }
 }
 
+// True only when the Minecraft server is fully stopped.
+export async function isServerOffline(): Promise<boolean> {
+  const { baseUrl, token, serverId } = getConfig();
+  const res = await fetch(`${baseUrl}/servers/${serverId}/resources`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Не вдалося перевірити стан Minecraft-сервера (${res.status})`);
+  const data = (await res.json()) as { attributes: { current_state: string } };
+  return data.attributes.current_state === "offline";
+}
+
 // The rest of this file is the same Pterodactyl client API's file
 // endpoints, used by the cosmetics admin upload flow (lib/cosmetics/*) to
 // push a Nexo item/model/texture straight into the plugin's own folders.
