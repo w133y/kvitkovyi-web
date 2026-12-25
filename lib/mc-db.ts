@@ -752,11 +752,22 @@ export async function getFlowerBalance(nickname: string): Promise<number | null>
   try {
     const [rows] = await withRetry(() =>
       getPool().query<mysql.RowDataPacket[]>(
-        "SELECT amount FROM simplecurrency_ WHERE name = ? LIMIT 1",
+        "SELECT uuid, amount FROM simplecurrency_ WHERE name = ?",
         [nickname]
       )
     );
-    return rows.length > 0 ? Number(rows[0].amount) : null;
+    if (rows.length === 0) return null;
+    if (rows.length === 1) return Number(rows[0].amount);
+    // Some nicknames have a second row under an old UUID. The game uses the
+    // one the player joins with now, which is the one play_time keeps.
+    const [players] = await withRetry(() =>
+      getPool().query<mysql.RowDataPacket[]>("SELECT uuid FROM play_time WHERE nickname = ? LIMIT 1", [nickname])
+    );
+    const plain = (uuid: unknown) => String(uuid).replace(/-/g, "").toLowerCase();
+    const current = players.length > 0 ? plain(players[0].uuid) : null;
+    const row = rows.find((r) => plain(r.uuid) === current);
+    if (!row) throw new Error(`${rows.length} balances for ${nickname}, none under the current UUID`);
+    return Number(row.amount);
   } catch (err) {
     await logError("mc-db: getFlowerBalance failed", err);
     return null;
