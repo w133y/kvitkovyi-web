@@ -1,0 +1,5 @@
+name: FarmerBoots
+version: 1.0.0
+main: com.kvitkovyi.FarmerBoots
+api-version: '26.3'
+description: Черевики фермера, які не витоптують грядки
