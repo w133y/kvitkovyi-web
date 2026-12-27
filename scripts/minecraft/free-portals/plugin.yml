@@ -1,0 +1,5 @@
+name: FreePortals
+version: 1.0.0
+main: com.kvitkovyi.FreePortals
+api-version: '26.3'
+description: Портали в Незер будь-якої форми з декоративною рамкою
