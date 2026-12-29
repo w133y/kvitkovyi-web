@@ -32,7 +32,7 @@ export const MARKER_LIMITS = {
   labelMax: 40,
   descriptionMax: 300,
   // The world border (see BlueMap's own "Кордон світу" line marker).
-  coordMax: 5000,
+  coordMax: 10000,
   yMin: -64,
   yMax: 320,
   // Anti-spam: at most this many suggestions waiting for review per player,

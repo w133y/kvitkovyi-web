@@ -9,7 +9,8 @@ const ok = (i: Partial<MarkerInput>) => !("error" in validateMarker({ ...base, .
 assert.ok(ok({}));
 assert.ok(!ok({ label: "a" }), "label too short");
 assert.ok(!ok({ label: "<img src=x onerror=alert(1)>" }), "markup in label");
-assert.ok(!ok({ x: 5001 }), "outside world border");
+assert.ok(ok({ x: 10000, z: -10000 }), "on the world border");
+assert.ok(!ok({ x: 10001 }), "outside world border");
 assert.ok(!ok({ y: 1.5 }), "non-integer");
 assert.ok(ok({ durationDays: 30 }));
 assert.ok(ok({ color: "#FF00aa", icon: "🏯" }));
