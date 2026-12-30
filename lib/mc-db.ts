@@ -216,6 +216,10 @@ export type FullLeaderboardEntry = {
   sponsorDays?: number;
 };
 
+// Elytra distance shows as 0 for everyone while the End is closed this season.
+// Set to true when it opens; the game keeps counting meanwhile.
+const END_OPEN: boolean = false;
+
 // Column each sort key orders by — raw ticks/cm rather than the derived
 // minutes/km, since the conversion (divide, round) is monotonic and doesn't
 // change the order, so there's no need to compute it in SQL. Whitelisted so
@@ -229,7 +233,7 @@ const LEADERBOARD_SORT_COLUMNS = {
   walkKm: "ds.walk_one_cm",
   sprintKm: "ds.sprint_one_cm",
   swimKm: "ds.swim_one_cm",
-  aviateKm: "ds.aviate_one_cm",
+  aviateKm: END_OPEN ? "ds.aviate_one_cm" : "pt.playtime",
   votes: "CAST(vp.AllTimeTotal AS UNSIGNED)",
   nickname: "pt.nickname",
 } as const;
@@ -415,7 +419,7 @@ async function getLeaderboardPageUncached(
         walkKm: cmToKm(row.walk_one_cm),
         sprintKm: cmToKm(row.sprint_one_cm),
         swimKm: cmToKm(row.swim_one_cm),
-        aviateKm: cmToKm(row.aviate_one_cm),
+        aviateKm: END_OPEN ? cmToKm(row.aviate_one_cm) : 0,
         votes: Number(period ? row.period_votes : row.AllTimeTotal) || 0,
         lastSeen: row.last_seen ?? null,
       };
@@ -703,7 +707,7 @@ export async function getPlayerProfileByNickname(
       walkKm: cmToKm(row.walk_one_cm),
       sprintKm: cmToKm(row.sprint_one_cm),
       swimKm: cmToKm(row.swim_one_cm),
-      aviateKm: cmToKm(row.aviate_one_cm),
+      aviateKm: END_OPEN ? cmToKm(row.aviate_one_cm) : 0,
     };
     profileCache.set(nickname, profile);
     return profile;
