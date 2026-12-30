@@ -680,6 +680,7 @@ body .boximage img {
     max-height: 500px;
     max-width: 120%;
     height: auto;
+    object-fit: contain;
 }
 
 
