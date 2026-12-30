@@ -24,7 +24,7 @@ export default function Hero() {
         </div>
       </div>
       <div className="boximage">
-        <Image src="/img/home-flower.webp" alt="Квітковий" width={800} height={500} priority />
+        <Image src="/img/home-sitting.webp" alt="Квітковий" width={800} height={500} priority />
       </div>
     </div>
   );

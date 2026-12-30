@@ -8,7 +8,7 @@ const TEAM = [
   { nick: "natashy", image: "/img/artek.webp", position: "Співзасновник" },
   { nick: "mrailak", image: "/img/marsik.webp", position: "Ком'юніті та медіа" },
   { nick: "DarklyFoxs", image: "/img/darkly.webp", position: "Тех. адмін" },
-  { nick: "Memushka", image: "/img/memushka.webp", position: "мім" },
+  { nick: "Memushka", image: "/img/memushka-suit.webp", position: "мім" },
   { nick: "w1z4r_d", image: "/img/w1z.webp", position: "Візя" },
   { nick: "Crazy_LeV", image: "/img/lev.webp", position: "Лев" },
 ];
