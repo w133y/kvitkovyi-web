@@ -1,5 +1,5 @@
 name: SantaLetters
-version: 1.0.0
+version: 1.1.0
 main: com.kvitkovyi.SantaLetters
 api-version: '26.3'
 description: Листи Санті та новорічні квітки
@@ -9,5 +9,5 @@ commands:
     usage: /santa
 permissions:
   santaletters.list:
-    description: Бачити, хто й коли написав листа (/santa list)
+    description: Читати листи (/santa list, /santa read <нік>)
     default: op

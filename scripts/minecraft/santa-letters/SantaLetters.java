@@ -36,7 +36,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-// Letters to Santa: only who wrote and when is kept, never the text.
+// Letters to Santa, readable by operators; the letter window says so.
 // Also hands out the New Year flowers.
 public final class SantaLetters extends JavaPlugin implements Listener {
     private static final ZoneId KYIV = ZoneId.of("Europe/Kyiv");
@@ -88,8 +88,10 @@ public final class SantaLetters extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("list") && sender.hasPermission("santaletters.list")) {
             list(sender, args.length > 1 ? args[1] : "1");
+        } else if (args.length > 1 && args[0].equalsIgnoreCase("read") && sender.hasPermission("santaletters.list")) {
+            read(sender, args[1]);
         } else if (!(sender instanceof Player player)) {
-            sender.sendMessage("З консолі: santa list [сторінка]");
+            sender.sendMessage("З консолі: santa list [сторінка] або santa read <нік>");
         } else if (canWrite(player)) {
             player.showDialog(letter(player, ""));
         }
@@ -98,7 +100,11 @@ public final class SantaLetters extends JavaPlugin implements Listener {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
-        return args.length == 1 && sender.hasPermission("santaletters.list") ? List.of("list") : List.of();
+        if (!sender.hasPermission("santaletters.list")) return List.of();
+        if (args.length == 1) return List.of("list", "read");
+        if (args.length > 2 || !args[0].equalsIgnoreCase("read")) return List.of();
+        return letters().stream().map(s -> s.getString("name", ""))
+            .filter(n -> n.toLowerCase().startsWith(args[1].toLowerCase())).toList();
     }
 
     private boolean canWrite(Player player) {
@@ -124,7 +130,8 @@ public final class SantaLetters extends JavaPlugin implements Listener {
         ActionButton later = ActionButton.create(Component.text("Пізніше"), null, 150, null);
         return Dialog.create(factory -> factory.empty()
             .base(DialogBase.builder(Component.text("✉ Лист Санті", NamedTextColor.GOLD))
-                .body(List.of(DialogBody.plainMessage(Component.text("Любий Санто!", NamedTextColor.AQUA))))
+                .body(List.of(DialogBody.plainMessage(Component.text("Любий Санто!", NamedTextColor.AQUA)),
+                    DialogBody.plainMessage(Component.text("Листи читають і помічники Санти - адміни", NamedTextColor.GRAY))))
                 .inputs(List.of(
                     DialogInput.text("letter", Component.text("Цього року я був чемний і хочу..."))
                         .width(300).maxLength(600).initial(draft)
@@ -143,22 +150,49 @@ public final class SantaLetters extends JavaPlugin implements Listener {
             return;
         }
         put("letters", player);
+        String key = "letters." + player.getUniqueId();
+        data.set(key + ".text", cut(text, 600));
+        data.set(key + ".sign", cut(sign, 40));
         save();
         player.sendMessage(Component.text("❄ Лист полетів до Санти! З прийдешнім!", NamedTextColor.AQUA));
         player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BELL, 1, 1.4f);
     }
 
-    private void list(CommandSender sender, String pageText) {
+    // The window has its own limits, but a modified client can ignore them.
+    private static String cut(String text, int max) {
+        return text.length() > max ? text.substring(0, max) : text;
+    }
+
+    // Newest first.
+    private List<ConfigurationSection> letters() {
         ConfigurationSection letters = data.getConfigurationSection("letters");
         List<ConfigurationSection> all = new ArrayList<>();
         if (letters != null) for (String id : letters.getKeys(false)) all.add(letters.getConfigurationSection(id));
         all.sort(Comparator.comparing((ConfigurationSection s) -> s.getString("time", "")).reversed());
+        return all;
+    }
+
+    private void read(CommandSender sender, String name) {
+        ConfigurationSection s = letters().stream().filter(l -> name.equalsIgnoreCase(l.getString("name"))).findFirst().orElse(null);
+        if (s == null) {
+            sender.sendMessage(Component.text("Листа від " + name + " немає.", NamedTextColor.RED));
+            return;
+        }
+        sender.sendMessage(Component.text("✉ " + s.getString("name") + ", " + LocalDateTime.parse(s.getString("time", "")).format(SHOWN), NamedTextColor.GOLD)
+            .appendNewline().append(Component.text(s.getString("text", "(текст не зберігся)"), NamedTextColor.WHITE))
+            .appendNewline().append(Component.text("Підпис: " + s.getString("sign", "-"), NamedTextColor.GRAY, TextDecoration.ITALIC)));
+    }
+
+    private void list(CommandSender sender, String pageText) {
+        List<ConfigurationSection> all = letters();
         int pages = Math.max(1, (all.size() + PAGE - 1) / PAGE);
         int page = pageText.matches("\\d{1,4}") ? Math.clamp(Integer.parseInt(pageText), 1, pages) : 1;
         sender.sendMessage(Component.text("✉ Листів Санті: " + all.size() + " (сторінка " + page + " з " + pages + ")", NamedTextColor.GOLD));
         for (ConfigurationSection s : all.subList((page - 1) * PAGE, Math.min(page * PAGE, all.size()))) {
             sender.sendMessage(Component.text(LocalDateTime.parse(s.getString("time", "")).format(SHOWN) + "  ", NamedTextColor.GRAY)
-                .append(Component.text(s.getString("name", "?"), NamedTextColor.WHITE)));
+                .append(Component.text(s.getString("name", "?"), NamedTextColor.WHITE)
+                    .clickEvent(ClickEvent.runCommand("/santa read " + s.getString("name")))
+                    .hoverEvent(HoverEvent.showText(Component.text("Прочитати лист")))));
         }
     }
 
@@ -196,7 +230,7 @@ public final class SantaLetters extends JavaPlugin implements Listener {
         if (changed) save();
     }
 
-    // ---- storage: data.yml, <letters|gifts>.<uuid>.{name,time} ----
+    // ---- storage: data.yml, <letters|gifts>.<uuid>.{name,time}, letters also {text,sign} ----
 
     private boolean has(String kind, Player player) {
         return data.contains(kind + "." + player.getUniqueId());
