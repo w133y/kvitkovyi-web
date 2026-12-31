@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -49,6 +51,7 @@ public final class SantaLetters extends JavaPlugin implements Listener {
     private File file;
     private YamlConfiguration data;
     private boolean giftBroken;
+    private ArrayDeque<OfflinePlayer> away;
 
     @Override
     public void onEnable() {
@@ -206,42 +209,85 @@ public final class SantaLetters extends JavaPlugin implements Listener {
     private void handOutGifts() {
         LocalDateTime now = now();
         if (giftBroken || now.isBefore(giftFrom) || !now.isBefore(giftUntil)) return;
-        long start = giftFrom.atZone(KYIV).toInstant().toEpochMilli();
         boolean changed = false;
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (has("gifts", player)) continue;
-            if (getConfig().getBoolean("gift-only-old-players", true) && player.getFirstPlayed() >= start) continue;
-            String command = getConfig().getString("gift-command", "").replace("%player%", player.getName());
-            boolean known;
-            try {
-                known = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-            } catch (RuntimeException e) {
-                getLogger().log(java.util.logging.Level.SEVERE, "Подарунок не видано: " + command, e);
-                known = false;
+            if (has("gifts", player)) {
+                // Paid while away: tell them now.
+                String told = "gifts." + player.getUniqueId() + ".told";
+                if (data.getBoolean(told, true)) continue;
+                data.set(told, null);
+            } else {
+                if (tooNew(player) || !pay(player)) continue;
             }
-            if (!known) {
-                // Without this a wrong command would fail every second.
-                giftBroken = true;
-                getLogger().severe("Команда подарунка не працює, видачу зупинено до рестарту: " + command);
-                break;
-            }
-            put("gifts", player);
             changed = true;
-            player.showTitle(Title.title(Component.text("З Новим роком!", NamedTextColor.GOLD),
-                Component.text("✿ Подарунок від Квіткового", NamedTextColor.YELLOW)));
-            player.sendMessage(Component.text("✿ З Новим роком! " + getConfig().getString("gift-message", ""), NamedTextColor.GOLD));
-            player.playSound(player, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 1, 1);
+            congratulate(player);
+        }
+        // One absent player a second, so the database is not flooded.
+        if (away == null) away = new ArrayDeque<>(awayThisSeason());
+        OfflinePlayer next = away.poll();
+        if (next != null && !next.isOnline() && !has("gifts", next) && known(next) && pay(next)) {
+            data.set("gifts." + next.getUniqueId() + ".told", false);
+            changed = true;
         }
         if (changed) save();
     }
 
+    private List<OfflinePlayer> awayThisSeason() {
+        // An older config.yml has no such line: then the one inside the jar counts.
+        String from = getConfig().getString("gift-season-from");
+        if (from == null || from.isBlank()) return List.of();
+        long start = LocalDateTime.parse(from).atZone(KYIV).toInstant().toEpochMilli();
+        List<OfflinePlayer> found = new ArrayList<>();
+        for (OfflinePlayer player : Bukkit.getOfflinePlayers()) {
+            if (player.getName() != null && player.getLastSeen() >= start && !tooNew(player) && !has("gifts", player)) found.add(player);
+        }
+        getLogger().info("Подарунок тим, кого немає в грі: " + found.size());
+        return found;
+    }
+
+    // SimpleCurrency finds absent players through the same name cache and stays
+    // silent when it cannot. Skipped players get the gift when they join.
+    private static boolean known(OfflinePlayer player) {
+        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(player.getName());
+        return cached != null && cached.getUniqueId().equals(player.getUniqueId());
+    }
+
+    private boolean tooNew(OfflinePlayer player) {
+        return getConfig().getBoolean("gift-only-old-players", true)
+            && player.getFirstPlayed() >= giftFrom.atZone(KYIV).toInstant().toEpochMilli();
+    }
+
+    private boolean pay(OfflinePlayer player) {
+        if (giftBroken) return false;
+        String command = getConfig().getString("gift-command", "").replace("%player%", player.getName());
+        try {
+            if (Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
+                put("gifts", player);
+                return true;
+            }
+        } catch (RuntimeException e) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Подарунок не видано: " + command, e);
+        }
+        // Without this a wrong command would fail every second.
+        giftBroken = true;
+        getLogger().severe("Команда подарунка не працює, видачу зупинено до рестарту: " + command);
+        return false;
+    }
+
+    private void congratulate(Player player) {
+        player.showTitle(Title.title(Component.text("З Новим роком!", NamedTextColor.GOLD),
+            Component.text("✿ Подарунок від Квіткового", NamedTextColor.YELLOW)));
+        player.sendMessage(Component.text("✿ З Новим роком! " + getConfig().getString("gift-message", ""), NamedTextColor.GOLD));
+        player.playSound(player, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 1, 1);
+    }
+
     // ---- storage: data.yml, <letters|gifts>.<uuid>.{name,time}, letters also {text,sign} ----
 
-    private boolean has(String kind, Player player) {
+    private boolean has(String kind, OfflinePlayer player) {
         return data.contains(kind + "." + player.getUniqueId());
     }
 
-    private void put(String kind, Player player) {
+    private void put(String kind, OfflinePlayer player) {
         String key = kind + "." + player.getUniqueId();
         data.set(key + ".name", player.getName());
         data.set(key + ".time", now().withNano(0).toString());
