@@ -58,6 +58,11 @@ public final class SantaLetters extends JavaPlugin implements Listener {
         giftUntil = LocalDateTime.parse(getConfig().getString("gift-until", ""));
         file = new File(getDataFolder(), "data.yml");
         data = YamlConfiguration.loadConfiguration(file);
+        // 1.0.0 did not keep the text: those players get to write again.
+        for (ConfigurationSection letter : letters()) {
+            if (!letter.contains("text")) data.set("letters." + letter.getName(), null);
+        }
+        save();
         getServer().getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTaskTimer(this, this::handOutGifts, 100, 20);
     }
@@ -179,7 +184,7 @@ public final class SantaLetters extends JavaPlugin implements Listener {
             return;
         }
         sender.sendMessage(Component.text("✉ " + s.getString("name") + ", " + LocalDateTime.parse(s.getString("time", "")).format(SHOWN), NamedTextColor.GOLD)
-            .appendNewline().append(Component.text(s.getString("text", "(текст не зберігся)"), NamedTextColor.WHITE))
+            .appendNewline().append(Component.text(s.getString("text", ""), NamedTextColor.WHITE))
             .appendNewline().append(Component.text("Підпис: " + s.getString("sign", "-"), NamedTextColor.GRAY, TextDecoration.ITALIC)));
     }
 

@@ -7,7 +7,7 @@ letters-until: '2027-01-02T00:00'
 # але не пізніше за gift-until. Кожному один раз.
 gift-from: '2027-01-01T00:00'
 gift-until: '2027-01-02T00:00'
-gift-command: 'currency give %player% 20'
+gift-command: 'currency add %player% 20'
 gift-message: '20 квіток уже ваші! Витратити: /kvshop'
 
 # true - лише тим, хто заходив на сервер ще до gift-from. Інакше можна
